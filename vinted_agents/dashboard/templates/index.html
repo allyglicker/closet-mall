@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closet Agents</title>
+<style>
+  :root { --bg:#faf8f5; --card:#fff; --ink:#1d1b19; --muted:#7a746c; --line:#e8e3dc; --accent:#0f7b6c; --warn:#b4541a; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161514; --card:#1f1e1c; --ink:#eee9e2; --muted:#9c958c; --line:#2f2d2a; --accent:#3fb8a5; --warn:#e8935a; --bad:#f0716a; } }
+  * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 -apple-system, system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 4px } h2 { font-size:16px; margin:28px 0 10px }
+  .muted { color:var(--muted) } .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:16px }
+  .tile, .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px }
+  .tile b { display:block; font-size:22px; font-variant-numeric:tabular-nums }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; border:1px solid var(--line) }
+  .on { color:var(--accent); border-color:var(--accent) } .off { color:var(--muted) }
+  .card { margin-bottom:8px } .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  textarea, input[type=number] { width:100%; font:inherit; padding:6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink) }
+  button { font:inherit; padding:5px 12px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff }
+  .needs { border-left:3px solid var(--warn) } .failed { border-left:3px solid var(--bad) }
+  table { width:100%; border-collapse:collapse; font-size:14px } td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line) }
+  .scroll { overflow-x:auto }
+</style>
+</head>
+<body><main>
+  <h1>Closet Agents</h1>
+  <div class="row muted">
+    Auto-posting:
+    {% for a, on in switches.items() %}<span class="pill {{ 'on' if on else 'off' }}">{{ a }}: {{ 'auto' if on else 'approve' }}</span>{% endfor %}
+    {% if kill %}<span class="pill" style="color:var(--bad)">KILL SWITCH ON</span>{% endif %}
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><span class="muted">Revenue</span><b>${{ '%.2f'|format(s.revenue) }}</b></div>
+    <div class="tile"><span class="muted">Profit</span><b>${{ '%.2f'|format(s.profit) }}</b></div>
+    <div class="tile"><span class="muted">Items sold</span><b>{{ s.sold }}</b></div>
+    <div class="tile"><span class="muted">Avg days to sell</span><b>{{ '%.1f'|format(s.avg_days_to_sell) if s.avg_days_to_sell else '—' }}</b></div>
+    <div class="tile"><span class="muted">Live listings</span><b>{{ s.pipeline.get('listed', 0) }}</b></div>
+    <div class="tile"><span class="muted">To ship</span><b>{{ s.to_ship|length }}</b></div>
+  </div>
+
+  {% if s.to_ship %}
+  <h2>📦 Ship these</h2>
+  {% for o in s.to_ship %}
+  <div class="card row"><div style="flex:1"><b>{{ o.title or 'Unknown item' }}</b> <span class="muted">— ${{ o.sale_price }} · sold {{ o.sold_at[:10] if o.sold_at }} · folder {{ o.folder }}</span></div>
+    <form method="post" action="/ship/{{ o.id }}"><button>Mark shipped</button></form></div>
+  {% endfor %}{% endif %}
+
+  <h2>Approval queue</h2>
+  <form method="post" action="/execute" class="row" style="margin-bottom:10px">
+    <button class="primary" {{ 'disabled' if busy }}>{{ 'Running…' if busy else 'Run approved actions on Vinted' }}</button>
+    <span class="muted">Opens Chrome and performs approved actions at a human pace.</span>
+  </form>
+  {% for q in queue %}
+  <div class="card {{ 'needs' if q.action in ('escalate','rewrite_listing') }} {{ 'failed' if q.status=='failed' }}">
+    <form method="post" action="/queue/{{ q.id }}">
+      <div class="row"><span class="pill">{{ q.agent }}/{{ q.action }}</span><span class="pill">{{ q.status }}</span><b style="flex:1">{{ q.summary }}</b></div>
+      {% if q.error %}<div class="muted" style="margin-top:4px">⚠ {{ q.error }}</div>{% endif %}
+      {% if q.status == 'pending' %}
+        {% if 'text' in q.payload_obj %}<textarea name="text" rows="2" style="margin-top:8px">{{ q.payload_obj.text }}</textarea>{% endif %}
+        {% if 'price' in q.payload_obj %}<input type="number" step="0.01" name="price" value="{{ q.payload_obj.price }}" style="max-width:140px;margin-top:8px">{% endif %}
+        <div class="row" style="margin-top:8px">
+          <button class="primary" name="decision" value="approve">{{ 'Got it' if q.action in ('escalate','rewrite_listing') else 'Approve' }}</button>
+          <button name="decision" value="reject">Reject</button>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+  {% else %}<p class="muted">Nothing waiting on you.</p>{% endfor %}
+
+  <h2>Closet</h2>
+  <div class="scroll"><table>
+    <tr><th>#</th><th>Item</th><th>Status</th><th>Price</th><th>Floor</th><th>Why</th></tr>
+    {% for i in items %}
+    <tr><td>{{ i.id }}</td><td>{% if i.vinted_url %}<a href="{{ i.vinted_url }}">{{ i.title }}</a>{% else %}{{ i.title or (i.brand ~ ' · ' ~ (i.category or '')) }}{% endif %}</td>
+      <td>{{ i.status }}</td><td>{{ '$%.2f'|format(i.list_price) if i.list_price }}</td><td>{{ '$%.2f'|format(i.floor_price) if i.floor_price }}</td>
+      <td class="muted" style="max-width:380px">{{ i.price_reasoning or '' }}</td></tr>
+    {% endfor %}
+  </table></div>
+
+  <h2>Sales by brand</h2>
+  <div class="scroll"><table><tr><th>Brand</th><th>Sold</th><th>Revenue</th></tr>
+    {% for b in s.by_brand %}<tr><td>{{ b.brand }}</td><td>{{ b.n }}</td><td>${{ '%.2f'|format(b.revenue or 0) }}</td></tr>{% endfor %}
+  </table></div>
+
+  <h2>Recent agent activity</h2>
+  <div class="scroll"><table>
+    {% for a in log %}<tr><td class="muted">{{ a.at[5:16] }}</td><td>{{ a.agent }}</td><td>{{ a.action }}</td><td>{{ '🟢 on Vinted' if a.performed_on_vinted }}</td><td class="muted">{{ a.detail[:120] }}</td></tr>{% endfor %}
+  </table></div>
+</main></body></html>
