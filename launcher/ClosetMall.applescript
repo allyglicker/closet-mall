@@ -4,7 +4,9 @@ set url_ to "http://127.0.0.1:5055"
 try
 	do shell script "curl -s -o /dev/null --max-time 1 " & url_
 on error
-	do shell script "cd " & quoted form of proj & " && mkdir -p data && nohup .venv/bin/python -m vinted_agents dashboard > data/dashboard.log 2>&1 &"
+	-- semicolons (not &&) so only the server is backgrounded, and every output is redirected:
+	-- otherwise this line waits for the server to exit and the app hangs forever
+	do shell script "cd " & quoted form of proj & "; mkdir -p data; nohup .venv/bin/python -m vinted_agents dashboard > data/dashboard.log 2>&1 < /dev/null &"
 	repeat 40 times
 		try
 			do shell script "curl -s -o /dev/null --max-time 1 " & url_
