@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closet Mall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+<style>
+  :root {
+    color-scheme: light;
+    --pink:#ffc8df; --pink-d:#ff7eb6; --lav:#e3d5ff; --lav-d:#9b7bf0; --mint:#c4f0dd; --mint-d:#3fbf8f;
+    --butter:#fff0a8; --butter-d:#e8b923; --sky:#cfe6ff; --sky-d:#5aa2ef; --peach:#ffd9c2; --peach-d:#f28a55;
+    --ink:#3b2d4f; --muted:#7d6f92; --card:#fffdfb; --line:#ecdff5; --floor:#fff6fb; --bad:#d6336c;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); font:15px/1.45 Nunito, system-ui, sans-serif;
+         background: radial-gradient(circle at 20% 0%, #ffe3f1 0, transparent 45%), radial-gradient(circle at 90% 10%, #e5f3ff 0, transparent 40%), #fbf3ff; }
+  h1, h2, h3, .sign, .fun { font-family: Fredoka, Nunito, sans-serif }
+  a { color:var(--lav-d) }
+  .wrap { max-width:1120px; margin:0 auto; padding:18px 16px 120px }
+
+  /* ---------- marquee ---------- */
+  .marquee { background:linear-gradient(180deg,#fff,#fff4fa); border:3px solid var(--pink-d); border-radius:28px 28px 16px 16px;
+             padding:14px 18px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; justify-content:space-between;
+             box-shadow:0 6px 0 var(--pink), 0 14px 30px rgba(155,123,240,.15) }
+  .marquee h1 { margin:0; font-size:30px; color:var(--pink-d); letter-spacing:.5px; text-shadow:2px 2px 0 var(--butter) }
+  .marquee h1 small { display:block; font-size:13px; color:var(--muted); font-family:Nunito; text-shadow:none; letter-spacing:0 }
+  .bulbs { height:8px; margin:-8px 10px 10px; background:radial-gradient(circle, var(--butter-d) 3px, transparent 3.5px) 0 0/22px 8px repeat-x; animation:twinkle 1.6s steps(2) infinite }
+  @keyframes twinkle { 50% { opacity:.45 } }
+  .hud { display:flex; gap:10px; flex-wrap:wrap }
+  .chip { background:#fff; border:2px solid var(--line); border-radius:999px; padding:4px 12px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap }
+  .level { min-width:170px } .level .bar { height:8px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:3px }
+  .level .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--pink-d),var(--lav-d)) }
+
+  /* ---------- floors & shops ---------- */
+  .floor { position:relative; margin-top:22px; padding:16px 14px 18px; border-radius:22px; background:var(--floor);
+           border:2px solid var(--line); box-shadow: inset 0 -10px 0 #f6e9f7 }
+  .floor-tag { position:absolute; top:-13px; left:18px; background:var(--lav-d); color:#fff; font:600 13px Fredoka; padding:2px 12px; border-radius:99px }
+  .shops { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px }
+  .shop { position:relative; display:block; text-decoration:none; color:inherit; background:var(--card); border-radius:16px 16px 12px 12px;
+          border:2px solid var(--c-d); box-shadow:0 5px 0 var(--c-d); transition:transform .15s; overflow:visible }
+  .shop:hover, .shop:focus-visible { transform:translateY(-4px) rotate(-.4deg); outline:none }
+  .awning { height:34px; border-radius:14px 14px 0 0;
+            background:repeating-linear-gradient(90deg, var(--c) 0 22px, #fff 22px 44px);
+            -webkit-mask: radial-gradient(circle 11px at 11px 23px, #000 99%, transparent) 0 0/22px 34px repeat-x, linear-gradient(#000 0 0) 0 0/100% 23px no-repeat;
+                    mask: radial-gradient(circle 11px at 11px 23px, #000 99%, transparent) 0 0/22px 34px repeat-x, linear-gradient(#000 0 0) 0 0/100% 23px no-repeat }
+  .sign { margin:4px 12px 0; text-align:center; font-weight:700; font-size:17px; color:var(--c-d) }
+  .window { margin:8px 12px; height:96px; border-radius:12px; border:2px solid var(--c);
+            background:linear-gradient(160deg,#fff 0 40%, var(--c) 160%); display:flex; align-items:flex-end; gap:8px; padding:8px; position:relative; overflow:hidden }
+  .window::before { content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.7) 38%, transparent 46%) }
+  .avatar { font-size:44px; line-height:1; filter:drop-shadow(0 3px 0 rgba(0,0,0,.08)); position:relative }
+  .busy .avatar { animation:bounce .6s ease-in-out infinite alternate }
+  @keyframes bounce { to { transform:translateY(-8px) } }
+  .bubble { position:relative; align-self:flex-start; background:#fff; border:2px solid var(--c-d); border-radius:12px 12px 12px 2px;
+            padding:5px 9px; font-size:13px; font-weight:600; max-width:100% }
+  .role { margin:0 12px 12px; font-size:12.5px; color:var(--muted); text-align:center }
+  .badge { position:absolute; top:-10px; right:-8px; min-width:28px; height:28px; padding:0 7px; border-radius:99px; background:var(--bad);
+           color:#fff; font:700 14px/24px Fredoka; text-align:center; border:2px solid #fff; box-shadow:0 2px 0 rgba(0,0,0,.15); animation:pop .5s }
+  @keyframes pop { from { transform:scale(0) } }
+  .escalator { height:28px; margin:10px 30%; border-radius:6px; background:repeating-linear-gradient(-30deg,#e9dcf5 0 10px,#f7effc 10px 20px); opacity:.8 }
+
+  /* plaza / info desk */
+  .plaza { margin-top:22px; display:grid; grid-template-columns: 1fr minmax(260px, 360px) 1fr; align-items:center; gap:10px }
+  .fountain { font-size:44px; text-align:center; opacity:.85 }
+  .desk { --c:var(--lav); --c-d:var(--lav-d) }
+
+  /* ---------- drawer ---------- */
+  .drawer { position:fixed; inset:0 0 0 auto; width:min(640px,100%); background:var(--card); z-index:20; transform:translateX(105%);
+            transition:transform .25s ease; box-shadow:-10px 0 40px rgba(59,45,79,.2); display:flex; flex-direction:column; border-left:4px solid var(--c-d, var(--pink-d)) }
+  .drawer.open { transform:none }
+  .drawer header { display:flex; align-items:center; gap:10px; padding:14px 16px; background:var(--c, var(--pink)); }
+  .drawer header .avatar { font-size:36px } .drawer header h2 { margin:0; font-size:20px } .drawer header p { margin:0; font-size:13px; color:var(--ink) }
+  .drawer .close { margin-left:auto }
+  .drawer .body { overflow:auto; padding:16px; flex:1 }
+  .panel { display:none } .panel.show { display:block }
+  .scrim { position:fixed; inset:0; background:rgba(59,45,79,.25); z-index:15; display:none } .scrim.show { display:block }
+
+  /* ---------- shared bits ---------- */
+  .card { background:#fff; border:2px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:12px }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  .muted { color:var(--muted) } .small { font-size:13px } .bad { color:var(--bad) }
+  .field { display:flex; gap:8px; align-items:flex-start; margin-top:8px }
+  .field .label { width:92px; flex:none; color:var(--muted); font-size:13px; padding-top:2px }
+  .field .val { flex:1; white-space:pre-wrap; min-width:0; overflow-wrap:anywhere }
+  .photos { display:flex; gap:6px; overflow-x:auto; margin-top:8px } .photos img { height:86px; border-radius:8px; border:2px solid var(--line) }
+  input, textarea, select { font:inherit; padding:7px 9px; border:2px solid var(--line); border-radius:10px; background:#fff; color:var(--ink) }
+  textarea { width:100% } input.num { width:88px } select { max-width:100% }
+  button, .btn { font:600 14px Fredoka, sans-serif; padding:6px 14px; border-radius:99px; border:2px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; text-decoration:none }
+  button.primary { background:var(--pink-d); border-color:var(--pink-d); color:#fff; box-shadow:0 3px 0 #d95b97 }
+  button:disabled { opacity:.55; cursor:default } button.copy { padding:2px 10px; font-size:12.5px }
+  table { width:100%; border-collapse:collapse; font-size:14px } td, th { text-align:left; padding:7px 6px; border-bottom:2px dashed var(--line); vertical-align:middle }
+  .scroll { overflow-x:auto } .toast { margin-top:10px }
+  .drop { display:block; border:3px dashed var(--mint-d); border-radius:16px; padding:22px 14px; text-align:center; cursor:pointer; background:#f4fdf8; position:relative }
+  .drop.over { background:var(--mint); transform:scale(1.01) }
+  .drop input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer }
+  .drop .photos { justify-content:center } .drop .photos img { height:64px }
+
+  /* ---------- terminal dock ---------- */
+  .dock { position:fixed; left:0; right:0; bottom:0; z-index:30; transform:translateY(calc(100% - 44px)); transition:transform .25s ease;
+          background:#2b2140; border-top:4px solid var(--lav-d); box-shadow:0 -10px 40px rgba(59,45,79,.3) }
+  .dock.open { transform:none }
+  .dock .bar { height:40px; display:flex; align-items:center; gap:10px; padding:0 14px; color:#f6ecff; cursor:pointer; font-family:Fredoka }
+  .dock .bar b { color:var(--pink) } .dock .bar .sp { flex:1 } .dock .bar button { padding:2px 10px; font-size:12.5px; background:#3d2f5a; color:#f6ecff; border-color:#5a4880 }
+  #term { height:min(46vh,420px); padding:6px 8px 10px }
+  @media (max-width:640px) { .plaza { grid-template-columns:1fr } .fountain { display:none } .marquee h1 { font-size:24px } }
+</style>
+</head>
+<body>
+<div id="app">
+<div class="wrap">
+  <header class="marquee">
+    <h1>✨ Closet Mall ✨<small>your agents run the shops, you ship the parcels</small></h1>
+    <div class="hud">
+      <span class="chip" title="Revenue">🪙 ${{ '%.2f'|format(s.revenue) }}</span>
+      <span class="chip" title="Profit after what you paid">💖 ${{ '%.2f'|format(s.profit) }} profit</span>
+      <span class="chip level" title="Every 5 sales = next level">⭐ Level {{ level }}<span class="bar"><i style="width:{{ level_pct }}%"></i></span></span>
+    </div>
+  </header>
+  <div class="bulbs"></div>
+
+  {% macro shop(id, name, avatar, c, role, bubble, badge=0, busy=False) -%}
+  <a class="shop {{ 'busy' if busy }}" href="#{{ id }}" style="--c:var(--{{ c }}); --c-d:var(--{{ c }}-d)" data-shop="{{ id }}">
+    <div class="awning"></div>
+    <div class="sign">{{ name }}</div>
+    <div class="window"><span class="avatar">{{ avatar }}</span><span class="bubble">{{ bubble }}</span></div>
+    <div class="role">{{ role }}</div>
+    {% if badge %}<span class="badge">{{ badge }}</span>{% endif %}
+  </a>
+  {%- endmacro %}
+
+  <section class="floor"><span class="floor-tag">2F · Back of house</span>
+    <div class="shops">
+      {{ shop('tilly', "Tilly's Fitting Room", '👱‍♀️', 'mint', 'Intake · reads your photos, tags & labels',
+              'Unpacking your bags…' if job.running else (new_folders|length ~ ' new bag' ~ ('' if new_folders|length == 1 else 's') ~ ' to unpack!' if new_folders else 'All unpacked ✨'),
+              new_folders|length, job.running) }}
+      {{ shop('penny', "Penny's Price Parlor", '👩‍💼', 'butter', 'Pricing · checks sold prices on eBay, Poshmark & Mercari',
+              'Researching prices…' if job.running else ((priced|length) ~ ' items priced so far'), stuck|length, job.running) }}
+      {{ shop('blossom', "Blossom's Sign Shop", '👩‍🎨', 'pink', 'Listings · writes titles & descriptions for you to post',
+              (ready|length ~ ' listing' ~ ('' if ready|length == 1 else 's') ~ ' ready to post!') if ready else 'Waiting for new items', ready|length) }}
+    </div>
+  </section>
+  <div class="escalator" aria-hidden="true"></div>
+  <section class="floor"><span class="floor-tag">1F · Shop floor</span>
+    <div class="shops">
+      {{ shop('coco', "Coco's Chit-Chat Café", '💁‍♀️', 'peach', 'Messages · drafts replies & offer decisions',
+              'Paste me a buyer message!' if not chats_today else (chats_today ~ ' replies drafted today')) }}
+      {{ shop('dottie', "Dottie's Glow-Up Salon", '💇‍♀️', 'lav', 'Account · price drops & refreshes for stale listings',
+              (tips|length ~ ' listing' ~ ('' if tips|length == 1 else 's') ~ ' need a glow-up') if tips else (listed|length ~ ' live listings looking cute'), tips|length) }}
+      {{ shop('ruby', "Ruby's Piggy Bank", '🐷', 'pink', 'Sales · ring up sales, profit & best brands',
+              (s.sold ~ ' sold · $' ~ ('%.0f'|format(s.revenue))) if s.sold else 'No sales yet, soon!') }}
+      {{ shop('post', 'The Post Office', '📦', 'sky', 'You! · pack & ship what sold',
+              (s.to_ship|length ~ ' parcel' ~ ('' if s.to_ship|length == 1 else 's') ~ ' to ship!') if s.to_ship else 'Nothing to ship', s.to_ship|length) }}
+    </div>
+  </section>
+
+  <div class="plaza">
+    <div class="fountain" aria-hidden="true">⛲</div>
+    <div class="desk">{{ shop('desk', 'Info Desk', '🤖', 'lav', 'Claude Code · ask for changes to this whole system', 'Need anything? Open the terminal!') }}</div>
+    <div class="fountain" aria-hidden="true">🌸</div>
+  </div>
+  {% if job.last %}<p class="card toast small">{{ job.last }}</p>{% endif %}
+</div>
+
+<!-- ================= shop drawers ================= -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Shop">
+  <header><span class="avatar" id="d-avatar"></span><div><h2 id="d-title"></h2><p id="d-role"></p></div>
+    <button class="close" id="d-close">Close ✕</button></header>
+  <div class="body">
+  {% if request.args.err %}<p class="card bad">⚠️ {{ request.args.err }}</p>{% endif %}
+
+  <section class="panel" id="p-tilly">
+    <form method="post" action="/upload" enctype="multipart/form-data" class="card"><input type="hidden" name="back" value="tilly">
+      <h3 style="margin-top:0">Hand Tilly a new item 👜</h3>
+      <label class="drop" id="drop">
+        <input type="file" name="photos" id="photos" multiple accept="image/*,.heic,.heif" required>
+        <span id="drop-text"><b>Drop photos here</b> or click to choose<br><span class="small muted">One item at a time · 3-10 photos · front, back, tag, care label, any flaws · iPhone HEIC is fine</span></span>
+        <span class="photos" id="drop-preview"></span>
+      </label>
+      <div class="row" style="margin-top:8px">
+        <input name="name" placeholder="Nickname, e.g. levis jeans" style="flex:1;min-width:160px">
+        <input name="cost" class="num" type="number" step="0.01" placeholder="I paid $"></div>
+      <textarea name="notes" rows="2" placeholder="Anything Tilly can't see? Flaws, measurements, worn once…" style="margin-top:8px"></textarea>
+      <label class="small row" style="margin-top:6px"><input type="checkbox" name="go" value="1" checked> Start pricing & writing the listing right away</label>
+      <button class="primary" style="margin-top:8px">Give to Tilly ✨</button>
+    </form>
+    {% if new_folders %}<div class="card"><b>Waiting to unpack:</b> {{ new_folders|join(', ') }}
+      <form method="post" action="/process" style="margin-top:8px"><input type="hidden" name="back" value="tilly">
+        <button {{ 'disabled' if job.running }}>{{ 'Working…' if job.running else 'Process them now' }}</button></form></div>{% endif %}
+    {% if job.running %}<p class="card">⏳ Tilly, Penny &amp; Blossom are working on it. Usually about a minute per item; this page updates itself.</p>{% endif %}
+    <p class="small muted">Tilly catalogs it, Penny prices it, then Blossom writes the listing. You can also drop photo folders straight into <code>~/vinted-agents/inbox/</code>.</p>
+    {% if stuck %}<h3>Still in progress / needs a retry</h3>
+      {% for i in stuck %}<div class="card small">#{{ i.id }} {{ i.brand }} · {{ i.category }} · <b>{{ i.status }}</b></div>{% endfor %}
+      <p class="small muted">If one is stuck, ask at the Info Desk: “re-run pricing for item #N”.</p>{% endif %}
+  </section>
+
+  <section class="panel" id="p-penny">
+    {% for i in priced %}
+    <div class="card"><div class="row" style="justify-content:space-between"><b>#{{ i.id }} {{ i.title or i.brand }}</b>
+      <span class="chip">${{ '%g'|format(i.list_price) }} · floor ${{ '%g'|format(i.floor_price) }}</span></div>
+      <div class="small muted" style="margin-top:6px">{{ i.price_reasoning }}</div></div>
+    {% else %}<p class="muted">No prices yet. Penny gets to work after Tilly unpacks your items.</p>{% endfor %}
+  </section>
+
+  <section class="panel" id="p-blossom">
+    {% for i in ready %}
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3>#{{ i.id }} · {{ i.brand }}</h3><span class="small muted">inbox/{{ i.folder }}</span></div>
+      <div class="photos">{% for p in i.photos %}<img src="/photo/{{ i.id }}/{{ p }}" alt="photo {{ loop.index }}">{% endfor %}</div>
+      <div class="field"><span class="label">Title</span><span class="val" id="t{{ i.id }}">{{ i.title }}</span><button class="copy" data-copy="t{{ i.id }}">Copy</button></div>
+      <div class="field"><span class="label">Description</span><span class="val" id="d{{ i.id }}">{{ i.description }}</span><button class="copy" data-copy="d{{ i.id }}">Copy</button></div>
+      <div class="field"><span class="label">Category</span><span class="val">{{ i.category }}</span></div>
+      <div class="field"><span class="label">Brand · Size</span><span class="val">{{ i.brand }} · {{ i.size }}</span></div>
+      <div class="field"><span class="label">Condition</span><span class="val">{{ i.condition }}</span></div>
+      <div class="field"><span class="label">Color</span><span class="val">{{ i.color }}{{ ' · ' ~ i.material if i.material and i.material != 'Unknown' }}</span></div>
+      <form method="post" action="/item/{{ i.id }}/price" class="field"><input type="hidden" name="back" value="blossom"><span class="label">Price</span>
+        <span class="val row">$<input class="num" name="list_price" type="number" step="1" value="{{ '%g'|format(i.list_price) }}">
+          floor $<input class="num" name="floor_price" type="number" step="1" value="{{ '%g'|format(i.floor_price) }}"><button class="copy">Save</button></span></form>
+      <form method="post" action="/item/{{ i.id }}/posted" class="row" style="margin-top:12px"><input type="hidden" name="back" value="blossom">
+        <input name="vinted_url" placeholder="Vinted link (optional)" style="flex:1;min-width:160px"><button class="primary">I posted it ✓</button></form>
+    </div>
+    {% else %}<p class="muted">Nothing to post right now. Drop photo folders at Tilly's Fitting Room.</p>{% endfor %}
+  </section>
+
+  <section class="panel" id="p-coco">
+    <form method="post" action="/reply" class="card"><input type="hidden" name="back" value="coco">
+      <select name="item_id" required style="width:100%">
+        <option value="">Which item are they asking about?</option>
+        {% for i in replyable %}<option value="{{ i.id }}" {{ 'selected' if chat and chat.item_id == i.id }}>#{{ i.id }} {{ i.title }} (${{ '%g'|format(i.list_price) }})</option>{% endfor %}
+      </select>
+      <div class="row" style="margin-top:8px"><input name="buyer" placeholder="Buyer username (optional)" style="flex:1">
+        <input name="offer" class="num" type="number" step="0.01" placeholder="Offer $"></div>
+      <textarea name="message" rows="4" required placeholder="Paste the buyer's message (or the whole chat)" style="margin-top:8px"></textarea>
+      <button class="primary" style="margin-top:8px">Draft my reply ☕</button>
+    </form>
+    {% if chat %}
+    <div class="card" style="border-color:var(--peach-d)">
+      {% if chat.needs_you %}<p class="bad"><b>Check first:</b> {{ chat.needs_you }}</p>{% endif %}
+      {% if chat.decision != 'none' %}<p><b>Offer:</b> {{ chat.decision|capitalize }}{{ ' at $%g'|format(chat.counter_price) if chat.decision == 'counter' and chat.counter_price }}
+        <span class="small muted">(tap Accept / Offer your price / Decline in Vinted)</span></p>{% endif %}
+      <div class="field"><span class="label">Reply</span><span class="val" id="chat-reply">{{ chat.draft }}</span><button class="copy" data-copy="chat-reply">Copy</button></div>
+    </div>{% endif %}
+  </section>
+
+  <section class="panel" id="p-dottie">
+    {% for t in tips %}
+    <div class="card"><b>{{ t.item.title }}</b><div class="small muted">{{ t.text }}</div>
+      {% if t.kind == 'price_drop' %}<form method="post" action="/item/{{ t.item.id }}/drop" style="margin-top:8px"><input type="hidden" name="back" value="dottie">
+        <input type="hidden" name="price" value="{{ t.new_price }}"><button>I changed it on Vinted ✓</button></form>{% endif %}</div>
+    {% else %}<p class="muted">Every listing is looking fresh 💅</p>{% endfor %}
+    <h3>Live on Vinted</h3>
+    <div class="scroll"><table><tr><th>Item</th><th>Price</th><th>Listed</th></tr>
+      {% for i in listed %}<tr><td>{% if i.vinted_url %}<a href="{{ i.vinted_url }}" target="_blank">{{ i.title }}</a>{% else %}{{ i.title }}{% endif %}</td>
+        <td>${{ '%g'|format(i.list_price) }}</td><td class="muted">{{ i.listed_at[:10] }}</td></tr>
+      {% else %}<tr><td colspan="3" class="muted">Nothing live yet.</td></tr>{% endfor %}</table></div>
+  </section>
+
+  <section class="panel" id="p-ruby">
+    <div class="row" style="margin-bottom:12px">
+      <span class="chip">🪙 ${{ '%.2f'|format(s.revenue) }} revenue</span><span class="chip">💖 ${{ '%.2f'|format(s.profit) }} profit</span>
+      <span class="chip">🛍️ {{ s.sold }} sold</span><span class="chip">⏱️ {{ '%.1f'|format(s.avg_days_to_sell) if s.avg_days_to_sell else '—' }} days avg</span></div>
+    <h3>Ring up a sale</h3>
+    <div class="scroll"><table>
+      {% for i in listed %}<tr><td>{{ i.title }}</td><td><form method="post" action="/item/{{ i.id }}/sold" class="row"><input type="hidden" name="back" value="ruby">
+        $<input class="num" name="price" type="number" step="0.01" value="{{ '%g'|format(i.list_price) }}" required>
+        <input name="buyer" placeholder="buyer" style="width:100px"><button>Sold! 🎉</button></form></td></tr>
+      {% else %}<tr><td class="muted">Nothing live to sell yet.</td></tr>{% endfor %}</table></div>
+    <h3 style="margin-top:18px">Best brands</h3>
+    <div class="scroll"><table><tr><th>Brand</th><th>Sold</th><th>Revenue</th></tr>
+      {% for b in s.by_brand %}<tr><td>{{ b.brand }}</td><td>{{ b.n }}</td><td>${{ '%.2f'|format(b.revenue or 0) }}</td></tr>
+      {% else %}<tr><td colspan="3" class="muted">No sales yet.</td></tr>{% endfor %}</table></div>
+  </section>
+
+  <section class="panel" id="p-post">
+    {% for o in s.to_ship %}
+    <div class="card row"><div style="flex:1"><b>{{ o.title or 'Item' }}</b><div class="small muted">${{ '%g'|format(o.sale_price) }}{{ ' · ' ~ o.buyer if o.buyer }} · sold {{ o.sold_at[:10] }}</div></div>
+      <form method="post" action="/ship/{{ o.id }}"><input type="hidden" name="back" value="post"><button class="primary">Shipped ✓</button></form></div>
+    {% else %}<p class="muted">Nothing to ship. Go treat yourself ☕</p>{% endfor %}
+    <p class="small muted">Vinted gives you the prepaid label in the app. Ship within 5 days so the sale isn't cancelled.</p>
+  </section>
+  </div>
+</aside>
+</div><!-- /#app -->
+
+<!-- ================= Info Desk terminal (outside #app so it survives updates) ================= -->
+<div class="dock" id="dock">
+  <div class="bar" id="dock-bar"><span>🤖 <b>Info Desk</b> · Claude Code in ~/vinted-agents</span><span class="sp"></span>
+    <button id="t-restart" type="button">Restart</button><button id="t-toggle" type="button">Open ▲</button></div>
+  <div id="term"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+<script>
+const TOKEN = {{ token|tojson }};
+const META = {
+  tilly:   ["👱‍♀️", "Tilly's Fitting Room", "Intake: reads your photos, tags & labels", "mint"],
+  penny:   ["👩‍💼", "Penny's Price Parlor", "Pricing: sold comps + your own sales history", "butter"],
+  blossom: ["👩‍🎨", "Blossom's Sign Shop", "Listings: copy each field into the Vinted app", "pink"],
+  coco:    ["💁‍♀️", "Coco's Chit-Chat Café", "Messages: never goes below your floor price", "peach"],
+  dottie:  ["💇‍♀️", "Dottie's Glow-Up Salon", "Account: price drops & refreshes", "lav"],
+  ruby:    ["🐷", "Ruby's Piggy Bank", "Sales: revenue, profit & best brands", "pink"],
+  post:    ["📦", "The Post Office", "You: pack it, print the label, drop it off", "sky"],
+};
+
+/* ---------- drawer ---------- */
+function route() {
+  const id = location.hash.slice(1);
+  const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
+  if (id === 'desk') { openDock(); history.replaceState(null, '', location.pathname + location.search); return; }
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('show', p.id === 'p-' + id));
+  if (META[id]) {
+    const [av, title, role, c] = META[id];
+    document.getElementById('d-avatar').textContent = av;
+    document.getElementById('d-title').textContent = title;
+    document.getElementById('d-role').textContent = role;
+    drawer.style.setProperty('--c', `var(--${c})`); drawer.style.setProperty('--c-d', `var(--${c}-d)`);
+    drawer.classList.add('open'); scrim.classList.add('show');
+  } else { drawer.classList.remove('open'); scrim.classList.remove('show'); }
+}
+function closeDrawer() { history.replaceState(null, '', location.pathname + location.search); route(); }
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+/* ---------- forms update the mall in place so the terminal session survives ---------- */
+async function swapApp(url) {
+  const res = await fetch(url, { headers: { 'X-Requested-With': 'fetch' } });
+  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+  document.getElementById('app').innerHTML = doc.getElementById('app').innerHTML;
+  bindApp(); route();
+}
+function bindDrop() {
+  const drop = document.getElementById('drop'), input = document.getElementById('photos');
+  if (!drop) return;
+  const show = () => {
+    const files = [...input.files];
+    document.getElementById('drop-text').innerHTML = files.length ? `<b>${files.length} photo${files.length > 1 ? 's' : ''} ready</b> · click to change` : '<b>Drop photos here</b> or click to choose';
+    const prev = document.getElementById('drop-preview'); prev.innerHTML = '';
+    files.filter(f => /image\/(jpeg|png|webp|gif)/.test(f.type)).slice(0, 10).forEach(f => {
+      const img = document.createElement('img'); img.src = URL.createObjectURL(f); prev.appendChild(img);
+    });
+  };
+  input.addEventListener('change', show);
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('over')));
+  drop.addEventListener('drop', e => { e.preventDefault(); input.files = e.dataTransfer.files; show(); });
+}
+function bindApp() {
+  bindDrop();
+  document.getElementById('d-close').onclick = closeDrawer;
+  document.getElementById('scrim').onclick = closeDrawer;
+  document.querySelectorAll('#app form').forEach(f => f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = f.querySelector('button.primary, button:not(.copy)') || f.querySelector('button');
+    if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Working…'; }
+    try {
+      const res = await fetch(f.action, { method: 'POST', body: new FormData(f) });
+      const url = new URL(res.url);
+      const hash = '#' + (new FormData(f).get('back') || '');
+      history.replaceState(null, '', url.pathname + url.search + hash);
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      document.getElementById('app').innerHTML = doc.getElementById('app').innerHTML;
+      bindApp(); route(); pollJob();
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+      alert('Something went wrong: ' + err);
+    }
+  }));
+}
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('button.copy[data-copy]'); if (!btn) return;
+  e.preventDefault();
+  try { await navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).innerText); btn.textContent = 'Copied ✓'; }
+  catch { btn.textContent = 'Select & ⌘C'; }
+  setTimeout(() => btn.textContent = 'Copy', 1500);
+});
+
+/* while the agents work, refresh the mall every 8s without touching the terminal */
+let polling = null;
+function pollJob() {
+  const busy = !!document.querySelector('.shop.busy');
+  if (busy && !polling) polling = setInterval(() => swapApp(location.pathname + location.search), 8000);
+  if (!busy && polling) { clearInterval(polling); polling = null; }
+}
+
+/* ---------- Info Desk terminal ---------- */
+const dock = document.getElementById('dock');
+let term = null, fit = null, ws = null;
+function sendSize() { if (ws && ws.readyState === 1) ws.send('\x00resize:' + JSON.stringify([term.cols, term.rows])); }
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/term?token=${encodeURIComponent(TOKEN)}`);
+  ws.onopen = () => { sendSize(); term.focus(); };
+  ws.onmessage = e => term.write(e.data);
+  ws.onclose = () => term.write('\r\n\x1b[35m[Info Desk closed. Click Restart to start a new Claude Code session]\x1b[0m\r\n');
+}
+function openDock() {
+  dock.classList.add('open'); document.getElementById('t-toggle').textContent = 'Hide ▼';
+  if (!term) {
+    term = new Terminal({ fontFamily: 'Menlo, Monaco, monospace', fontSize: 13, cursorBlink: true,
+      theme: { background: '#2b2140', foreground: '#fbefff', cursor: '#ff8fc8', selectionBackground: '#5a4880' } });
+    fit = new FitAddon.FitAddon(); term.loadAddon(fit); term.open(document.getElementById('term'));
+    term.onData(d => { if (ws && ws.readyState === 1) ws.send(d); });
+    term.onResize(sendSize);
+    connect();
+  }
+  setTimeout(() => { fit.fit(); term.focus(); }, 280);
+}
+function toggleDock() {
+  if (dock.classList.contains('open')) { dock.classList.remove('open'); document.getElementById('t-toggle').textContent = 'Open ▲'; }
+  else openDock();
+}
+document.getElementById('dock-bar').addEventListener('click', e => { if (!e.target.closest('#t-restart')) toggleDock(); });
+document.getElementById('t-restart').addEventListener('click', () => {
+  if (!term) return openDock();
+  if (ws) ws.close(); term.reset(); connect(); openDock();
+});
+window.addEventListener('resize', () => { if (fit && dock.classList.contains('open')) fit.fit(); });
+
+bindApp(); route(); pollJob();
+</script>
+</body>
+</html>

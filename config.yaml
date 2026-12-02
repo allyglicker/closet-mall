@@ -1,28 +1,12 @@
-# Vinted Closet Agents settings
-region: US
-base_url: https://www.vinted.com
-currency: USD
+# Closet Mall settings
 model: claude-opus-5-5
-seller_fee_pct: 0          # Vinted US doesn't charge sellers a fee right now; change if that changes
+currency: USD
+seller_fee_pct: 0                      # Vinted US doesn't charge sellers a fee right now
 
-# ---- automation switches ----
-# auto_post: false = agent drafts into the approval queue (dashboard / `queue` command)
-# auto_post: true  = agent does it on Vinted by itself
-# Keep these OFF for the first few weeks on a new account.
-listing:   {auto_post: false}
-messaging: {auto_post: false}
-account:   {auto_post: false}
-kill_switch: false         # true = everything back to draft+approve immediately
-
-# ---- human pacing / safety ----
-min_delay_s: 4
-max_delay_s: 12
-max_listings_per_day: 5
-max_messages_per_hour: 15
-quiet_hours: [23, 8]       # nothing posted 11pm-8am
-
-# ---- pricing rules ----
+# Coco (messages): offers at or above (list price - this %) get "accept"
 max_discount_pct_without_asking: 15
+
+# Dottie (account): price-drop and stale-listing suggestions
 price_drop_after_days: 14
-price_drop_pct: 10
-never_below_floor: true
+price_drop_pct: 10                     # never goes below the item's floor price
+stale_after_days: 45

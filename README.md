@@ -1,60 +1,51 @@
-# Closet Agents — Vinted reselling on autopilot
+# ✨ Closet Mall ✨
 
-A team of AI agents (Claude) that sells your clothes on Vinted (US). You take photos and ship packages; the agents do the rest.
+AI agents that do the work of selling your clothes on Vinted (US). Each agent runs a shop in a pastel mini-mall dashboard. You hand Tilly your photos, copy the finished listing into the Vinted app, and ship what sells.
 
-| Agent | Job |
-|---|---|
-| **Intake** | Looks at your photos and reads tags/labels to get brand, category, size, material, condition and flaws |
-| **Pricing** | Researches active Vinted listings, sold prices on other resale sites (web search), and your own sales history, then sets a **list price** and a **floor price** |
-| **Listing** | Writes the title and description, then posts the listing |
-| **Messaging** | Answers buyer questions and handles offers (never goes below floor, never messages anyone first, and hands anything odd to you) |
-| **Account manager** | Tracks views/favourites, drops prices on stale listings, flags listings nobody's looking at, and reminds you what to ship |
-| **Sales tracker** | Pulls sold orders and tracks shipping, revenue, profit, days-to-sell and best brands |
+**Open it:** double-click **Closet Mall** on your Desktop.
 
-Every action on Vinted goes through one **approval queue**. Each agent has an `auto_post` switch in `config.yaml`:
-- `false` (default): the agent drafts and you approve in the dashboard
-- `true`: the agent acts on its own
+| Shop | Agent | What she does |
+|---|---|---|
+| 👱‍♀️ Tilly's Fitting Room | Intake | Drop photos on her shop. She reads tags and care labels to record brand, category, size, material, condition and flaws |
+| 👩‍💼 Penny's Price Parlor | Pricing | Looks up **sold** prices on eBay, Poshmark and Mercari, plus your own sales history, then sets a list price and a floor (the lowest offer to accept) |
+| 👩‍🎨 Blossom's Sign Shop | Listings | Writes the title and description, then builds a ready-to-post card with Copy buttons |
+| 💁‍♀️ Coco's Chit-Chat Café | Messages | Paste in a buyer's message and she drafts the reply plus what to do with the offer. She never goes below your floor and never mentions paying off-platform |
+| 💇‍♀️ Dottie's Glow-Up Salon | Account | Suggests price drops on items that haven't sold and refreshes for stale listings |
+| 🐷 Ruby's Piggy Bank | Sales | Ring up sales and track revenue, profit, days-to-sell and best brands |
+| 📦 The Post Office | **You** | Shows what sold and needs shipping |
+| 🤖 Info Desk | Claude Code | A real terminal at the bottom of the page running Claude Code in this project. Ask it to change anything |
 
-## ⚠️ Read this first
-Vinted's Terms of Service prohibit bots and automated activity. Auto-posting can get the account suspended, and a suspended account's balance can be held. To lower the risk (it can't remove it):
-- Use the account **by hand** for the first few weeks, and keep all switches off while it builds history
-- Keep the pacing limits in `config.yaml` (daily caps, quiet hours, random delays)
-- **Cash out your balance often**
-- `kill_switch: true` sends everything back to approve mode instantly
+### Why copy-paste instead of full automation
+Vinted blocks automated browsers (we tested it) and bans accounts that run bots. So the agents do all the thinking and writing, and you do the tapping in the Vinted app. Your account stays safe.
 
-## Setup
+## Setup (already done on this laptop)
 ```bash
 cd ~/vinted-agents
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env            # put your Anthropic API key in .env
-python -m vinted_agents login   # opens Chrome, sign up / log in to Vinted once
-python -m vinted_agents doctor --api   # checks the bots can see Vinted's pages
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env              # paste your Anthropic API key into .env
+./launcher/install.sh             # puts "Closet Mall" on your Desktop
 ```
-The agents use a dedicated Chrome profile in `data/chrome-profile` (real, visible Chrome, not headless), so your normal Chrome is untouched.
 
-## Daily use
-1. Make a folder per item in `inbox/` with photos (+ optional `notes.txt`, e.g. `cost: 8`, flaws, measurements)
-2. `python -m vinted_agents run`: one full cycle (sales sync → intake → price → list → inbox → account → approved actions)
-3. `python -m vinted_agents dashboard`: open http://127.0.0.1:5055 to approve or edit drafts, see what to ship, and track sales
-4. Ship, then click **Mark shipped**
+## Daily flow
+1. **Tilly:** drop 3-10 photos of one item (front, back, tag, care label, flaws). iPhone HEIC is fine. Add the price you paid and any notes, then click **Give to Tilly**.
+2. Tilly, Penny and Blossom work for about a minute per item, and the shop characters bounce while they do.
+3. **Blossom:** copy each field into the Vinted app, post it, then click **I posted it ✓**.
+4. **Coco:** paste buyer messages and copy her reply back.
+5. **Ruby:** click **Sold!** when something sells, then ship it from **the Post Office**.
+6. **Dottie:** check her shop now and then for price drops.
 
-Leave it running: `python -m vinted_agents run --loop` runs a cycle every 25–45 minutes at random.
+You can also drop photo folders straight into `inbox/` and run `.venv/bin/python -m vinted_agents run`.
 
-### Individual commands
-`intake` · `price [ids]` · `list [ids]` · `inbox` · `manage` · `sales --sync` · `ship <sale_id>` · `queue` (approve in terminal) · `doctor`
-
-## When something breaks
-Vinted changes its site. If posting or replying fails, the dashboard shows the error, and there's a screenshot in `data/screenshots/`. Run `doctor`, then fix the matching entry in `vinted_agents/browser/selectors.py` (every page element the bots use is listed there).
+## Info Desk security
+The terminal can run any command on your laptop, so the dashboard only listens on `127.0.0.1` (this computer). The terminal also needs a secret token that changes every time the mall starts, and it refuses connections from any other website. Don't change the host to `0.0.0.0`.
 
 ## Layout
 ```
 vinted_agents/
-  agents/        intake, pricing, listing, messaging, account, sales
-  browser/       Chrome session + pacing (session.py), Vinted actions (vinted.py), selectors.py
-  approvals.py   queue + executor; every Vinted write goes through here
-  dashboard/     Flask dashboard
-  db.py          SQLite (data/vinted.db)
-  llm.py         Claude API helpers
-config.yaml      switches, pacing, pricing rules
+  agents/      intake (Tilly), pricing (Penny), listing (Blossom), messaging (Coco), account (Dottie), sales (Ruby)
+  dashboard/   app.py (Flask), terminal.py (Info Desk), templates/mall.html
+  db.py        SQLite in data/vinted.db
+  llm.py       Claude API helpers
+launcher/      desktop app source + icon
+config.yaml    pricing & suggestion rules
 ```

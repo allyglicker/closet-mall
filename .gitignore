@@ -6,3 +6,6 @@ data/
 inbox/*
 !inbox/README.md
 .DS_Store
+
+# test logs
+data/*.log

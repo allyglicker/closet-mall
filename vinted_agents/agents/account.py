@@ -1,19 +1,14 @@
-"""ACCOUNT MANAGER — keeps the closet healthy.
+"""ACCOUNT MANAGER — tells you what to change in your closet.
 
-  * syncs views/favourites for every live listing
-  * drops the price on stale listings (never below floor)
-  * flags listings that are getting no views (bad photos/title) for a rewrite
-  * reminders: orders waiting to ship, cash out your balance
+  * price drops on listings that haven't sold (never below floor)
+  * stale listings to retake photos for / delete and relist
 Rule-based on purpose: these are simple, predictable decisions.
 """
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 
 from .. import db
-from ..browser import vinted
-from ..browser.session import browser
 from ..config import load_config
 
 
@@ -23,39 +18,26 @@ def _days_since(iso: str | None) -> float:
     return (datetime.now(timezone.utc) - datetime.fromisoformat(iso)).total_seconds() / 86400
 
 
-def run() -> None:
+def suggestions() -> list[dict]:
     cfg = load_config()
-    listed = db.items_with_status("listed")
-    with browser() as (_, page):
-        stats = {}
-        try:
-            stats = {i["vinted_item_id"]: i for i in vinted.get_my_items(page, vinted.current_user_id(page))}
-        except Exception as e:
-            print(f"  couldn't sync listing stats: {e}")
+    out = []
+    for item in db.items_with_status("listed"):
+        age = _days_since(item["listed_at"])
+        since_change = _days_since(item["last_price_change_at"])
+        if age >= cfg.stale_after_days:
+            out.append({"item": item, "kind": "stale", "text":
+                        f"Listed {age:.0f} days. Retake the photos (natural light, worn or flat-lay), "
+                        "or delete and relist it so it shows up as new."})
+        elif since_change >= cfg.price_drop_after_days:
+            new = round(item["list_price"] * (1 - cfg.price_drop_pct / 100))
+            new = max(new, item["floor_price"] or 0)
+            if new < item["list_price"]:
+                out.append({"item": item, "kind": "price_drop", "new_price": new, "text":
+                            f"No sale in {since_change:.0f} days. Drop ${item['list_price']:g} → ${new:g} "
+                            "(Vinted notifies people who favourited it)."})
+    return out
 
-        for item in listed:
-            s = stats.get(item["vinted_item_id"] or "", {})
-            age = _days_since(item["listed_at"])
-            since_change = _days_since(item["last_price_change_at"])
-            if age >= 7 and (s.get("views") or 0) < 15:
-                db.enqueue("account", "rewrite_listing", {"item_id": item["id"]},
-                           f"#{item['id']} '{item['title']}' has {s.get('views', '?')} views after {age:.0f} days — "
-                           "retake photos / rewrite title", item["id"])
-            if since_change >= cfg.price_drop_after_days:
-                new = round(item["list_price"] * (1 - cfg.price_drop_pct / 100), 0)
-                if cfg.never_below_floor and item["floor_price"]:
-                    new = max(new, item["floor_price"])
-                if new < item["list_price"]:
-                    summary = f"Drop #{item['id']} '{item['title']}' ${item['list_price']} -> ${new} ({age:.0f} days listed)"
-                    qid = db.enqueue("account", "change_price", {"item_id": item["id"], "price": new}, summary, item["id"])
-                    if cfg.auto("account"):
-                        from ..approvals import execute_with_page
-                        execute_with_page(page, qid)
-                    else:
-                        print(f"  queued: {summary}")
 
-    with db.connect() as c:
-        to_ship = c.execute("SELECT COUNT(*) FROM sales WHERE shipping_status='to_ship'").fetchone()[0]
-    if to_ship:
-        print(f"  📦 {to_ship} order(s) waiting for you to ship — `python -m vinted_agents sales` to see them")
-    db.log_action("account", "health_check", json.dumps({"listed": len(listed), "to_ship": to_ship}))
+def apply_price_drop(item_id: int, new_price: float) -> None:
+    db.update_item(item_id, list_price=new_price, last_price_change_at=db.now())
+    db.log_action("account", "price_drop", f"${new_price}", item_id)
