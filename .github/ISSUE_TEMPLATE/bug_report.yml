@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in the mall is broken
+labels: [bug]
+body:
+  - type: dropdown
+    id: shop
+    attributes:
+      label: Which shop?
+      options: [Tilly (intake), Penny (pricing), Blossom (listings), Coco (messages), Dottie (account), Ruby (sales), Post Office, Info Desk (terminal), Desktop launcher, Other]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Dropped 4 photos at Tilly's\n2. ..."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Last lines of data/dashboard.log (remove anything personal)
+      render: text

@@ -1,0 +1,20 @@
+name: Feature idea
+description: A new thing a shop (or a new shop!) should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's annoying or missing today?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should happen instead?
+  - type: checkboxes
+    id: vinted
+    attributes:
+      label: Vinted rules
+      options:
+        - label: This doesn't need a bot to act on my Vinted account (no automated posting, messaging, or scraping while logged in)
+          required: true
