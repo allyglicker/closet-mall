@@ -4,168 +4,322 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Closet Mall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
 <style>
   :root {
     color-scheme: light;
-    --pink:#ffc8df; --pink-d:#ff7eb6; --lav:#e3d5ff; --lav-d:#9b7bf0; --mint:#c4f0dd; --mint-d:#3fbf8f;
-    --butter:#fff0a8; --butter-d:#e8b923; --sky:#cfe6ff; --sky-d:#5aa2ef; --peach:#ffd9c2; --peach-d:#f28a55;
-    --ink:#3b2d4f; --muted:#7d6f92; --card:#fffdfb; --line:#ecdff5; --floor:#fff6fb; --bad:#d6336c;
+    --pink:#ffc8df; --pink-d:#ff6fae; --lav:#e3d5ff; --lav-d:#8f6ae8; --mint:#c4f0dd; --mint-d:#2fae7f;
+    --butter:#fff0a8; --butter-d:#e0a812; --sky:#cfe6ff; --sky-d:#4a93e6; --peach:#ffd9c2; --peach-d:#f07a3e;
+    --ink:#3b2d4f; --muted:#7d6f92; --card:#fffdfb; --line:#ecdff5; --bad:#d6336c;
   }
   * { box-sizing:border-box }
-  body { margin:0; color:var(--ink); font:15px/1.45 Nunito, system-ui, sans-serif;
-         background: radial-gradient(circle at 20% 0%, #ffe3f1 0, transparent 45%), radial-gradient(circle at 90% 10%, #e5f3ff 0, transparent 40%), #fbf3ff; }
-  h1, h2, h3, .sign, .fun { font-family: Fredoka, Nunito, sans-serif }
+  body { margin:0; color:var(--ink); font:15px/1.45 Nunito, system-ui, sans-serif; background:#2b2140 }
+  h1, h2, h3, .px { font-family:Silkscreen, monospace; font-weight:700; letter-spacing:.5px }
   a { color:var(--lav-d) }
-  .wrap { max-width:1120px; margin:0 auto; padding:18px 16px 120px }
+  .wrap { max-width:1280px; margin:0 auto; padding:14px 14px 110px }
 
-  /* ---------- marquee ---------- */
-  .marquee { background:linear-gradient(180deg,#fff,#fff4fa); border:3px solid var(--pink-d); border-radius:28px 28px 16px 16px;
-             padding:14px 18px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; justify-content:space-between;
-             box-shadow:0 6px 0 var(--pink), 0 14px 30px rgba(155,123,240,.15) }
-  .marquee h1 { margin:0; font-size:30px; color:var(--pink-d); letter-spacing:.5px; text-shadow:2px 2px 0 var(--butter) }
-  .marquee h1 small { display:block; font-size:13px; color:var(--muted); font-family:Nunito; text-shadow:none; letter-spacing:0 }
-  .bulbs { height:8px; margin:-8px 10px 10px; background:radial-gradient(circle, var(--butter-d) 3px, transparent 3.5px) 0 0/22px 8px repeat-x; animation:twinkle 1.6s steps(2) infinite }
-  @keyframes twinkle { 50% { opacity:.45 } }
-  .hud { display:flex; gap:10px; flex-wrap:wrap }
-  .chip { background:#fff; border:2px solid var(--line); border-radius:999px; padding:4px 12px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap }
-  .level { min-width:170px } .level .bar { height:8px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:3px }
-  .level .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--pink-d),var(--lav-d)) }
+  /* ---------- HUD ---------- */
+  .hud { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px }
+  .logo { margin:0; font:700 30px Silkscreen, monospace; color:#fff; letter-spacing:1px; text-shadow:3px 3px 0 var(--pink-d), 6px 6px 0 var(--lav-d) }
+  .logo small { display:block; font:600 13px Nunito; color:#d9ccef; text-shadow:none; letter-spacing:0 }
+  .chips { display:flex; gap:8px; flex-wrap:wrap }
+  .chip { font:600 15px "Pixelify Sans", monospace; background:#fff; color:var(--ink); padding:4px 12px; white-space:nowrap;
+          box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink); margin:3px }
+  .lvl { display:inline-flex; align-items:center; gap:8px } .lvl .bar { width:80px; height:10px; background:var(--line); display:inline-block }
+  .lvl .bar i { display:block; height:100%; background:repeating-linear-gradient(90deg,var(--pink-d) 0 8px,var(--lav-d) 8px 16px) }
 
-  /* ---------- floors & shops ---------- */
-  .floor { position:relative; margin-top:22px; padding:16px 14px 18px; border-radius:22px; background:var(--floor);
-           border:2px solid var(--line); box-shadow: inset 0 -10px 0 #f6e9f7 }
-  .floor-tag { position:absolute; top:-13px; left:18px; background:var(--lav-d); color:#fff; font:600 13px Fredoka; padding:2px 12px; border-radius:99px }
-  .shops { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px }
-  .shop { position:relative; display:block; text-decoration:none; color:inherit; background:var(--card); border-radius:16px 16px 12px 12px;
-          border:2px solid var(--c-d); box-shadow:0 5px 0 var(--c-d); transition:transform .15s; overflow:visible }
-  .shop:hover, .shop:focus-visible { transform:translateY(-4px) rotate(-.4deg); outline:none }
-  .awning { height:34px; border-radius:14px 14px 0 0;
-            background:repeating-linear-gradient(90deg, var(--c) 0 22px, #fff 22px 44px);
-            -webkit-mask: radial-gradient(circle 11px at 11px 23px, #000 99%, transparent) 0 0/22px 34px repeat-x, linear-gradient(#000 0 0) 0 0/100% 23px no-repeat;
-                    mask: radial-gradient(circle 11px at 11px 23px, #000 99%, transparent) 0 0/22px 34px repeat-x, linear-gradient(#000 0 0) 0 0/100% 23px no-repeat }
-  .sign { margin:4px 12px 0; text-align:center; font-weight:700; font-size:17px; color:var(--c-d) }
-  .window { margin:8px 12px; height:96px; border-radius:12px; border:2px solid var(--c);
-            background:linear-gradient(160deg,#fff 0 40%, var(--c) 160%); display:flex; align-items:flex-end; gap:8px; padding:8px; position:relative; overflow:hidden }
-  .window::before { content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.7) 38%, transparent 46%) }
-  .avatar { font-size:44px; line-height:1; filter:drop-shadow(0 3px 0 rgba(0,0,0,.08)); position:relative }
-  .busy .avatar { animation:bounce .6s ease-in-out infinite alternate }
-  @keyframes bounce { to { transform:translateY(-8px) } }
-  .bubble { position:relative; align-self:flex-start; background:#fff; border:2px solid var(--c-d); border-radius:12px 12px 12px 2px;
-            padding:5px 9px; font-size:13px; font-weight:600; max-width:100% }
-  .role { margin:0 12px 12px; font-size:12.5px; color:var(--muted); text-align:center }
-  .badge { position:absolute; top:-10px; right:-8px; min-width:28px; height:28px; padding:0 7px; border-radius:99px; background:var(--bad);
-           color:#fff; font:700 14px/24px Fredoka; text-align:center; border:2px solid #fff; box-shadow:0 2px 0 rgba(0,0,0,.15); animation:pop .5s }
-  @keyframes pop { from { transform:scale(0) } }
-  .escalator { height:28px; margin:10px 30%; border-radius:6px; background:repeating-linear-gradient(-30deg,#e9dcf5 0 10px,#f7effc 10px 20px); opacity:.8 }
+  /* ---------- the mall scene ---------- */
+  .scene { position:relative; width:100%; aspect-ratio:1200/760; container-type:inline-size; border-radius:6px; overflow:hidden;
+           box-shadow:0 0 0 4px var(--ink), 0 0 0 8px var(--pink-d), 0 18px 40px rgba(0,0,0,.45); background:#f6dcef }
+  .scene svg.bg { position:absolute; inset:0; width:100%; height:100%; display:block }
+  .hot { position:absolute; display:block; border-radius:4px; transition:box-shadow .15s, background .15s }
+  .hot:hover, .hot:focus-visible { outline:none; background:rgba(255,255,255,.18); box-shadow:0 0 0 3px #fff, 0 0 18px 6px rgba(255,111,174,.75) }
+  .girl { position:absolute; display:block; transform-origin:bottom center; cursor:pointer; filter:drop-shadow(0 3px 0 rgba(59,45,79,.25)) }
+  .girl canvas { width:100%; height:auto; display:block; image-rendering:pixelated }
+  .girl.idle { animation:idle 1.2s steps(2) infinite }
+  .girl.busy { animation:hop .45s ease-in-out infinite alternate }
+  .girl:hover { animation:hop .3s ease-in-out infinite alternate }
+  @keyframes idle { 50% { transform:translateY(-0.25cqw) } }
+  @keyframes hop { to { transform:translateY(-1.1cqw) } }
+  .bubble { position:absolute; transform:translateX(-100%); background:#fff; color:var(--ink); font:500 clamp(8px,1.12cqw,15px)/1.25 "Pixelify Sans", monospace;
+            padding:.45cqw .7cqw; max-width:13cqw; pointer-events:none;
+            box-shadow: 0 -.25cqw 0 0 var(--ink), 0 .25cqw 0 0 var(--ink), -.25cqw 0 0 0 var(--ink), .25cqw 0 0 0 var(--ink) }
+  .bubble::after { content:""; position:absolute; right:-.9cqw; top:.9cqw; border:.45cqw solid transparent; border-left:.6cqw solid var(--ink) }
+  .badge { position:absolute; min-width:2.4cqw; height:2.4cqw; padding:0 .5cqw; background:var(--bad); color:#fff; text-align:center; pointer-events:none;
+           font:700 clamp(9px,1.4cqw,17px)/2.4cqw "Pixelify Sans", monospace; box-shadow:0 0 0 .25cqw #fff; animation:pulse 1s steps(2) infinite }
+  @keyframes pulse { 50% { transform:scale(1.12) } }
+  .water { animation:splash .8s steps(2) infinite } .water.b { animation-delay:.4s }
+  @keyframes splash { 50% { opacity:.35; transform:translateY(-4px) } }
+  .twinkle { animation:tw 1.4s steps(2) infinite } .twinkle.b { animation-delay:.7s }
+  @keyframes tw { 50% { opacity:.3 } }
+  .neon { animation:flick 4s steps(1) infinite } @keyframes flick { 0%,96%,100% { opacity:1 } 97% { opacity:.4 } 98% { opacity:1 } 99% { opacity:.6 } }
+  @container (max-width: 620px) { .bubble { display:none } }
 
-  /* plaza / info desk */
-  .plaza { margin-top:22px; display:grid; grid-template-columns: 1fr minmax(260px, 360px) 1fr; align-items:center; gap:10px }
-  .fountain { font-size:44px; text-align:center; opacity:.85 }
-  .desk { --c:var(--lav); --c-d:var(--lav-d) }
+  /* ---------- directory board ---------- */
+  .directory { margin-top:16px; background:#3d2f5a; padding:12px; color:#fff; box-shadow:0 0 0 4px var(--ink) }
+  .directory h2 { margin:0 0 8px; font:700 18px Silkscreen, monospace; color:var(--butter) }
+  .dir { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px }
+  .dir a { display:flex; gap:10px; align-items:center; background:#fff; color:var(--ink); text-decoration:none; padding:8px 10px; position:relative;
+           box-shadow:0 4px 0 var(--c-d) } .dir a:hover { transform:translateY(-2px) }
+  .dir canvas { width:22px; image-rendering:pixelated } .dir b { font:600 15px "Pixelify Sans" } .dir span { font-size:12.5px; color:var(--muted); display:block }
+  .dir .n { position:absolute; right:8px; top:8px; background:var(--bad); color:#fff; font:700 12px "Pixelify Sans"; padding:1px 7px }
+  .toast { margin-top:12px; background:var(--butter); padding:8px 12px; font-weight:600; box-shadow:0 0 0 3px var(--ink) }
 
   /* ---------- drawer ---------- */
   .drawer { position:fixed; inset:0 0 0 auto; width:min(640px,100%); background:var(--card); z-index:20; transform:translateX(105%);
-            transition:transform .25s ease; box-shadow:-10px 0 40px rgba(59,45,79,.2); display:flex; flex-direction:column; border-left:4px solid var(--c-d, var(--pink-d)) }
+            transition:transform .22s steps(6); display:flex; flex-direction:column; box-shadow:-6px 0 0 var(--ink), -12px 0 0 var(--c-d, var(--pink-d)) }
   .drawer.open { transform:none }
-  .drawer header { display:flex; align-items:center; gap:10px; padding:14px 16px; background:var(--c, var(--pink)); }
-  .drawer header .avatar { font-size:36px } .drawer header h2 { margin:0; font-size:20px } .drawer header p { margin:0; font-size:13px; color:var(--ink) }
+  .drawer header { display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--c, var(--pink)); border-bottom:4px solid var(--ink) }
+  .drawer header canvas { width:36px; image-rendering:pixelated } .drawer header h2 { margin:0; font-size:22px } .drawer header p { margin:0; font-size:13px }
   .drawer .close { margin-left:auto }
   .drawer .body { overflow:auto; padding:16px; flex:1 }
   .panel { display:none } .panel.show { display:block }
-  .scrim { position:fixed; inset:0; background:rgba(59,45,79,.25); z-index:15; display:none } .scrim.show { display:block }
+  .scrim { position:fixed; inset:0; background:rgba(43,33,64,.45); z-index:15; display:none } .scrim.show { display:block }
 
   /* ---------- shared bits ---------- */
-  .card { background:#fff; border:2px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:12px }
+  .card { background:#fff; border:3px solid var(--line); padding:12px 14px; margin-bottom:12px }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
   .muted { color:var(--muted) } .small { font-size:13px } .bad { color:var(--bad) }
   .field { display:flex; gap:8px; align-items:flex-start; margin-top:8px }
   .field .label { width:92px; flex:none; color:var(--muted); font-size:13px; padding-top:2px }
   .field .val { flex:1; white-space:pre-wrap; min-width:0; overflow-wrap:anywhere }
-  .photos { display:flex; gap:6px; overflow-x:auto; margin-top:8px } .photos img { height:86px; border-radius:8px; border:2px solid var(--line) }
-  input, textarea, select { font:inherit; padding:7px 9px; border:2px solid var(--line); border-radius:10px; background:#fff; color:var(--ink) }
+  .photos { display:flex; gap:6px; overflow-x:auto; margin-top:8px } .photos img { height:86px; border:3px solid var(--line) }
+  input, textarea, select { font:inherit; padding:7px 9px; border:3px solid var(--line); background:#fff; color:var(--ink) }
   textarea { width:100% } input.num { width:88px } select { max-width:100% }
-  button, .btn { font:600 14px Fredoka, sans-serif; padding:6px 14px; border-radius:99px; border:2px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; text-decoration:none }
-  button.primary { background:var(--pink-d); border-color:var(--pink-d); color:#fff; box-shadow:0 3px 0 #d95b97 }
-  button:disabled { opacity:.55; cursor:default } button.copy { padding:2px 10px; font-size:12.5px }
+  button { font:600 15px "Pixelify Sans", monospace; padding:5px 14px; border:3px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; box-shadow:0 3px 0 var(--ink) }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 var(--ink) }
+  button.primary { background:var(--pink-d); color:#fff }
+  button:disabled { opacity:.55; cursor:default } button.copy { padding:1px 9px; font-size:13px; box-shadow:0 2px 0 var(--ink) }
   table { width:100%; border-collapse:collapse; font-size:14px } td, th { text-align:left; padding:7px 6px; border-bottom:2px dashed var(--line); vertical-align:middle }
-  .scroll { overflow-x:auto } .toast { margin-top:10px }
-  .drop { display:block; border:3px dashed var(--mint-d); border-radius:16px; padding:22px 14px; text-align:center; cursor:pointer; background:#f4fdf8; position:relative }
-  .drop.over { background:var(--mint); transform:scale(1.01) }
-  .drop input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer }
+  .scroll { overflow-x:auto }
+  .drop { display:block; border:3px dashed var(--mint-d); padding:22px 14px; text-align:center; cursor:pointer; background:#f4fdf8; position:relative }
+  .drop.over { background:var(--mint) } .drop input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer }
   .drop .photos { justify-content:center } .drop .photos img { height:64px }
+  .pricechip { font:600 14px "Pixelify Sans"; background:var(--butter); padding:2px 10px }
 
   /* ---------- terminal dock ---------- */
-  .dock { position:fixed; left:0; right:0; bottom:0; z-index:30; transform:translateY(calc(100% - 44px)); transition:transform .25s ease;
-          background:#2b2140; border-top:4px solid var(--lav-d); box-shadow:0 -10px 40px rgba(59,45,79,.3) }
+  .dock { position:fixed; left:0; right:0; bottom:0; z-index:30; transform:translateY(calc(100% - 44px)); transition:transform .22s steps(6);
+          background:#1f1830; border-top:4px solid var(--lav-d) }
   .dock.open { transform:none }
-  .dock .bar { height:40px; display:flex; align-items:center; gap:10px; padding:0 14px; color:#f6ecff; cursor:pointer; font-family:Fredoka }
-  .dock .bar b { color:var(--pink) } .dock .bar .sp { flex:1 } .dock .bar button { padding:2px 10px; font-size:12.5px; background:#3d2f5a; color:#f6ecff; border-color:#5a4880 }
+  .dock .bar { height:40px; display:flex; align-items:center; gap:10px; padding:0 14px; color:#f6ecff; cursor:pointer; font-family:"Pixelify Sans" }
+  .dock .bar b { color:var(--pink) } .dock .bar .sp { flex:1 } .dock .bar button { padding:1px 10px; font-size:13px; background:#3d2f5a; color:#f6ecff; border-color:#5a4880; box-shadow:none }
   #term { height:min(46vh,420px); padding:6px 8px 10px }
-  @media (max-width:640px) { .plaza { grid-template-columns:1fr } .fountain { display:none } .marquee h1 { font-size:24px } }
 </style>
 </head>
 <body>
+{# ---------------- shop data: one list drives the scene, hotspots, girls, bubbles & directory ---------------- #}
+{% set n_new = new_folders|length %}
+{% set shops = [
+  {'id':'tilly', 'name':"Tilly's Fitting Room", 'sign':'FITTING ROOM', 'c':'mint', 'neon':'#2fffb0', 'x':130, 'y':128, 'w':290, 'h':172, 'decor':'rack', 'girl':True,
+   'role':'Intake: reads your photos, tags & labels', 'busy':job.running, 'badge':n_new,
+   'bubble':('Unpacking your bags!' if job.running else ((n_new ~ ' new bag' ~ ('' if n_new == 1 else 's') ~ ' to unpack!') if n_new else 'Drop me some photos!'))},
+  {'id':'penny', 'name':"Penny's Price Parlor", 'sign':'PRICE PARLOR', 'c':'butter', 'neon':'#ffe14d', 'x':455, 'y':128, 'w':290, 'h':172, 'decor':'tags', 'girl':True,
+   'role':'Pricing: sold comps + your own sales history', 'busy':job.running, 'badge':stuck|length,
+   'bubble':('Checking sold prices...' if job.running else ((priced|length) ~ ' items priced!'))},
+  {'id':'blossom', 'name':"Blossom's Sign Shop", 'sign':'SIGN SHOP', 'c':'pink', 'neon':'#ff7ad1', 'x':780, 'y':128, 'w':290, 'h':172, 'decor':'frames', 'girl':True,
+   'role':'Listings: copy each field into the Vinted app', 'busy':job.running, 'badge':ready|length,
+   'bubble':((ready|length ~ ' listing' ~ ('' if ready|length == 1 else 's') ~ ' ready to post!') if ready else 'Waiting for new items')},
+  {'id':'coco', 'name':"Coco's Chit-Chat Café", 'sign':'CHIT-CHAT CAFE', 'c':'peach', 'neon':'#ff9b5e', 'x':128, 'y':385, 'w':230, 'h':200, 'decor':'cafe', 'girl':True,
+   'role':'Messages: never goes below your floor price', 'busy':False, 'badge':0,
+   'bubble':('Paste me a buyer message!' if not chats_today else (chats_today ~ ' replies drafted today'))},
+  {'id':'dottie', 'name':"Dottie's Glow-Up Salon", 'sign':'GLOW-UP SALON', 'c':'lav', 'neon':'#c49bff', 'x':365, 'y':385, 'w':230, 'h':200, 'decor':'salon', 'girl':True,
+   'role':'Account: price drops & refreshes', 'busy':False, 'badge':tips|length,
+   'bubble':((tips|length ~ ' listing' ~ ('' if tips|length == 1 else 's') ~ ' need a glow-up') if tips else (listed|length ~ ' listings looking cute'))},
+  {'id':'ruby', 'name':"Ruby's Piggy Bank", 'sign':'PIGGY BANK', 'c':'pink', 'neon':'#ff5c8a', 'x':602, 'y':385, 'w':230, 'h':200, 'decor':'bank', 'girl':True,
+   'role':'Sales: revenue, profit & best brands', 'busy':False, 'badge':0,
+   'bubble':((s.sold ~ ' sold, $' ~ ('%.0f'|format(s.revenue)) ~ '!') if s.sold else 'No sales yet, soon!')},
+  {'id':'post', 'name':'The Post Office', 'sign':'POST OFFICE', 'c':'sky', 'neon':'#6ec3ff', 'x':839, 'y':385, 'w':230, 'h':200, 'decor':'post', 'girl':False,
+   'role':'You: pack it, print the label, drop it off', 'busy':False, 'badge':s.to_ship|length,
+   'bubble':((s.to_ship|length ~ ' parcel' ~ ('' if s.to_ship|length == 1 else 's') ~ ' to ship!') if s.to_ship else 'Nothing to ship')},
+] %}
+
+{% macro decor(kind, x, y, w, h) -%}
+  {% set wx = x + 16 %}{% set wy = y + 58 %}{% set ww = w - 100 %}{% set wh = h - 70 %}
+  {% if kind == 'rack' %}
+    <rect x="{{ wx }}" y="{{ wy + 10 }}" width="{{ ww }}" height="4" fill="#9a8bb0"/>
+    {% for i in range(6) %}{% set cx = wx + 8 + i * (ww - 16) / 6 %}
+      <rect x="{{ cx + 8 }}" y="{{ wy + 14 }}" width="2" height="6" fill="#9a8bb0"/>
+      <rect x="{{ cx }}" y="{{ wy + 20 }}" width="18" height="{{ 34 + (i % 3) * 8 }}" fill="{{ ['#ff9fcf','#8fd8ff','#fff07a','#b9a3ff','#7ee0b5','#ffb48a'][i] }}"/>
+      <rect x="{{ cx }}" y="{{ wy + 20 }}" width="18" height="4" fill="#ffffff" opacity=".6"/>
+    {% endfor %}
+  {% elif kind == 'tags' %}
+    {% for i in range(5) %}{% set tx = wx + 6 + i * (ww - 20) / 5 %}
+      <rect x="{{ tx }}" y="{{ wy + 12 + (i % 2) * 22 }}" width="26" height="18" fill="#fff07a" stroke="#e0a812" stroke-width="2"/>
+      <text x="{{ tx + 13 }}" y="{{ wy + 26 + (i % 2) * 22 }}" text-anchor="middle" font-family="Pixelify Sans" font-size="13" fill="#b8860b">$</text>
+    {% endfor %}
+    <rect x="{{ wx }}" y="{{ wy + wh - 22 }}" width="{{ ww }}" height="6" fill="#e9c46a"/>
+  {% elif kind == 'frames' %}
+    {% for i in range(3) %}{% set fx = wx + 6 + i * (ww - 12) / 3 %}
+      <rect x="{{ fx }}" y="{{ wy + 8 }}" width="{{ (ww - 30) / 3 }}" height="44" fill="#fff" stroke="#ff6fae" stroke-width="3"/>
+      <rect x="{{ fx + 6 }}" y="{{ wy + 18 }}" width="{{ (ww - 30) / 3 - 12 }}" height="4" fill="#ffb3d9"/>
+      <rect x="{{ fx + 6 }}" y="{{ wy + 27 }}" width="{{ (ww - 30) / 3 - 18 }}" height="4" fill="#d5c4ff"/>
+      <rect x="{{ fx + 6 }}" y="{{ wy + 36 }}" width="{{ (ww - 30) / 3 - 22 }}" height="4" fill="#ffd166"/>
+    {% endfor %}
+  {% elif kind == 'cafe' %}
+    <rect x="{{ wx }}" y="{{ wy + 6 }}" width="{{ ww * 0.6 }}" height="34" fill="#3b2d4f"/>
+    <rect x="{{ wx + 6 }}" y="{{ wy + 14 }}" width="{{ ww * 0.4 }}" height="3" fill="#fff"/><rect x="{{ wx + 6 }}" y="{{ wy + 23 }}" width="{{ ww * 0.3 }}" height="3" fill="#ffb48a"/>
+    <rect x="{{ wx }}" y="{{ wy + wh - 34 }}" width="{{ ww }}" height="12" fill="#e8a27c"/>
+    {% for i in range(4) %}<rect x="{{ wx + 8 + i * 22 }}" y="{{ wy + wh - 46 }}" width="12" height="12" fill="{{ ['#fff','#ffc8df','#fff','#c4f0dd'][i] }}" stroke="#3b2d4f" stroke-width="1.5"/>{% endfor %}
+  {% elif kind == 'salon' %}
+    {% for i in range(2) %}<ellipse cx="{{ wx + 26 + i * 52 }}" cy="{{ wy + 34 }}" rx="18" ry="26" fill="#eaf6ff" stroke="#c49bff" stroke-width="4"/>
+      <rect x="{{ wx + 12 + i * 52 }}" y="{{ wy + wh - 30 }}" width="28" height="14" fill="#c49bff"/>{% endfor %}
+  {% elif kind == 'bank' %}
+    <ellipse cx="{{ wx + 40 }}" cy="{{ wy + 46 }}" rx="30" ry="22" fill="#ffb3cf" stroke="#ff5c8a" stroke-width="3"/>
+    <rect x="{{ wx + 34 }}" y="{{ wy + 24 }}" width="12" height="3" fill="#3b2d4f"/><circle cx="{{ wx + 58 }}" cy="{{ wy + 42 }}" r="2.5" fill="#3b2d4f"/>
+    {% for i in range(3) %}{% for j in range(3 - i) %}<rect x="{{ wx + 84 + i * 16 }}" y="{{ wy + 62 - j * 7 }}" width="13" height="6" fill="#ffd93d" stroke="#d4a017" stroke-width="1"/>{% endfor %}{% endfor %}
+  {% elif kind == 'post' %}
+    {% for b in [(0,40,46,34),(50,52,40,22),(10,14,34,26),(52,24,30,28)] %}
+      <rect x="{{ wx + b[0] }}" y="{{ wy + b[1] }}" width="{{ b[2] }}" height="{{ b[3] }}" fill="#d9a36a" stroke="#a8744a" stroke-width="2"/>
+      <rect x="{{ wx + b[0] + b[2] / 2 - 2 }}" y="{{ wy + b[1] }}" width="4" height="{{ b[3] }}" fill="#f3e3c0"/>
+    {% endfor %}
+    <rect x="{{ wx + 100 }}" y="{{ wy + 20 }}" width="26" height="50" fill="#4a93e6"/><rect x="{{ wx + 104 }}" y="{{ wy + 28 }}" width="18" height="4" fill="#fff"/>
+  {% endif %}
+{%- endmacro %}
+
 <div id="app">
 <div class="wrap">
-  <header class="marquee">
-    <h1>✨ Closet Mall ✨<small>your agents run the shops, you ship the parcels</small></h1>
-    <div class="hud">
+  <div class="hud">
+    <h1 class="logo">CLOSET MALL<small>your agents run the shops, you ship the parcels</small></h1>
+    <div class="chips">
       <span class="chip" title="Revenue">🪙 ${{ '%.2f'|format(s.revenue) }}</span>
-      <span class="chip" title="Profit after what you paid">💖 ${{ '%.2f'|format(s.profit) }} profit</span>
-      <span class="chip level" title="Every 5 sales = next level">⭐ Level {{ level }}<span class="bar"><i style="width:{{ level_pct }}%"></i></span></span>
+      <span class="chip" title="Profit after what you paid">💖 ${{ '%.2f'|format(s.profit) }}</span>
+      <span class="chip lvl" title="Every 5 sales = next level">⭐ LV {{ level }} <span class="bar"><i style="width:{{ level_pct }}%"></i></span></span>
     </div>
-  </header>
-  <div class="bulbs"></div>
-
-  {% macro shop(id, name, avatar, c, role, bubble, badge=0, busy=False) -%}
-  <a class="shop {{ 'busy' if busy }}" href="#{{ id }}" style="--c:var(--{{ c }}); --c-d:var(--{{ c }}-d)" data-shop="{{ id }}">
-    <div class="awning"></div>
-    <div class="sign">{{ name }}</div>
-    <div class="window"><span class="avatar">{{ avatar }}</span><span class="bubble">{{ bubble }}</span></div>
-    <div class="role">{{ role }}</div>
-    {% if badge %}<span class="badge">{{ badge }}</span>{% endif %}
-  </a>
-  {%- endmacro %}
-
-  <section class="floor"><span class="floor-tag">2F · Back of house</span>
-    <div class="shops">
-      {{ shop('tilly', "Tilly's Fitting Room", '👱‍♀️', 'mint', 'Intake · reads your photos, tags & labels',
-              'Unpacking your bags…' if job.running else (new_folders|length ~ ' new bag' ~ ('' if new_folders|length == 1 else 's') ~ ' to unpack!' if new_folders else 'All unpacked ✨'),
-              new_folders|length, job.running) }}
-      {{ shop('penny', "Penny's Price Parlor", '👩‍💼', 'butter', 'Pricing · checks sold prices on eBay, Poshmark & Mercari',
-              'Researching prices…' if job.running else ((priced|length) ~ ' items priced so far'), stuck|length, job.running) }}
-      {{ shop('blossom', "Blossom's Sign Shop", '👩‍🎨', 'pink', 'Listings · writes titles & descriptions for you to post',
-              (ready|length ~ ' listing' ~ ('' if ready|length == 1 else 's') ~ ' ready to post!') if ready else 'Waiting for new items', ready|length) }}
-    </div>
-  </section>
-  <div class="escalator" aria-hidden="true"></div>
-  <section class="floor"><span class="floor-tag">1F · Shop floor</span>
-    <div class="shops">
-      {{ shop('coco', "Coco's Chit-Chat Café", '💁‍♀️', 'peach', 'Messages · drafts replies & offer decisions',
-              'Paste me a buyer message!' if not chats_today else (chats_today ~ ' replies drafted today')) }}
-      {{ shop('dottie', "Dottie's Glow-Up Salon", '💇‍♀️', 'lav', 'Account · price drops & refreshes for stale listings',
-              (tips|length ~ ' listing' ~ ('' if tips|length == 1 else 's') ~ ' need a glow-up') if tips else (listed|length ~ ' live listings looking cute'), tips|length) }}
-      {{ shop('ruby', "Ruby's Piggy Bank", '🐷', 'pink', 'Sales · ring up sales, profit & best brands',
-              (s.sold ~ ' sold · $' ~ ('%.0f'|format(s.revenue))) if s.sold else 'No sales yet, soon!') }}
-      {{ shop('post', 'The Post Office', '📦', 'sky', 'You! · pack & ship what sold',
-              (s.to_ship|length ~ ' parcel' ~ ('' if s.to_ship|length == 1 else 's') ~ ' to ship!') if s.to_ship else 'Nothing to ship', s.to_ship|length) }}
-    </div>
-  </section>
-
-  <div class="plaza">
-    <div class="fountain" aria-hidden="true">⛲</div>
-    <div class="desk">{{ shop('desk', 'Info Desk', '🤖', 'lav', 'Claude Code · ask for changes to this whole system', 'Need anything? Open the terminal!') }}</div>
-    <div class="fountain" aria-hidden="true">🌸</div>
   </div>
-  {% if job.last %}<p class="card toast small">{{ job.last }}</p>{% endif %}
+
+  <div class="scene">
+    <svg class="bg" viewBox="0 0 1200 760" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ff"/><stop offset="1" stop-color="#e3f2ff"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f6ff"/><stop offset=".55" stop-color="#f8eefe"/><stop offset="1" stop-color="#e2d6ff"/></linearGradient>
+        <linearGradient id="floorfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2d4f" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <pattern id="tiles" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#fde7f1"/><rect width="24" height="24" fill="#f6c9de"/><rect x="24" y="24" width="24" height="24" fill="#f6c9de"/></pattern>
+        <pattern id="panes" width="60" height="38" patternUnits="userSpaceOnUse"><rect width="60" height="38" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/></pattern>
+        <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+
+      <!-- skylight -->
+      <rect width="1200" height="116" fill="url(#sky)"/>
+      <rect width="1200" height="116" fill="url(#panes)"/>
+      {% for cx, cy, sc in [(160,40,1),(520,26,1.3),(900,48,1),(1080,20,0.8)] %}
+      <g fill="#fff" opacity=".95" transform="translate({{ cx }},{{ cy }}) scale({{ sc }})"><rect x="0" y="8" width="60" height="12"/><rect x="10" y="0" width="30" height="10"/><rect x="34" y="4" width="16" height="6"/></g>
+      {% endfor %}
+      <rect y="104" width="1200" height="14" fill="#b9a3ef"/>
+      {% for i in range(24) %}<rect x="{{ 18 + i * 50 }}" y="108" width="8" height="6" fill="#fff4a8" class="twinkle {{ 'b' if i % 2 }}"/>{% endfor %}
+
+      <!-- 2F wall -->
+      <rect y="118" width="1200" height="200" fill="#f6d6ea"/>
+      {% for i in range(13) %}<rect x="{{ i * 100 }}" y="118" width="4" height="200" fill="#efc6df"/>{% endfor %}
+      <!-- 1F wall -->
+      <rect y="372" width="1200" height="222" fill="#eedcf8"/>
+      {% for i in range(13) %}<rect x="{{ i * 100 + 50 }}" y="372" width="4" height="222" fill="#e2cdf1"/>{% endfor %}
+
+      <!-- storefronts -->
+      {% for sh in shops %}
+      <g>
+        <rect x="{{ sh.x }}" y="{{ sh.y }}" width="{{ sh.w }}" height="{{ sh.h }}" fill="#fffaf6" stroke="#3b2d4f" stroke-width="3"/>
+        <rect x="{{ sh.x + 8 }}" y="{{ sh.y + 6 }}" width="{{ sh.w - 16 }}" height="34" fill="#3b2d4f"/>
+        <text class="neon" x="{{ sh.x + sh.w / 2 }}" y="{{ sh.y + 30 }}" text-anchor="middle" font-family="Silkscreen" font-weight="700"
+              font-size="{{ 18 if sh.w > 250 else 14 }}" fill="{{ sh.neon }}" filter="url(#glow)" letter-spacing="1">{{ sh.sign }}</text>
+        {% for i in range(((sh.w - 16) / 16)|int) %}<rect x="{{ sh.x + 8 + i * 16 }}" y="{{ sh.y + 42 }}" width="8" height="10" fill="var(--{{ sh.c }}-d)"/><rect x="{{ sh.x + 16 + i * 16 }}" y="{{ sh.y + 42 }}" width="8" height="10" fill="#fff"/>{% endfor %}
+        <rect x="{{ sh.x + 8 }}" y="{{ sh.y + 54 }}" width="{{ sh.w - 16 }}" height="{{ sh.h - 62 }}" fill="url(#glass)" stroke="#3b2d4f" stroke-width="2"/>
+        {{ decor(sh.decor, sh.x, sh.y, sh.w, sh.h) }}
+        <rect x="{{ sh.x + sh.w - 70 }}" y="{{ sh.y + 62 }}" width="54" height="{{ sh.h - 70 }}" fill="#cfe3ff" stroke="#3b2d4f" stroke-width="2" opacity=".9"/>
+        <rect x="{{ sh.x + sh.w - 26 }}" y="{{ sh.y + sh.h / 2 + 20 }}" width="4" height="16" fill="#3b2d4f"/>
+        <polygon points="{{ sh.x + 20 }},{{ sh.y + 60 }} {{ sh.x + 44 }},{{ sh.y + 60 }} {{ sh.x + 24 }},{{ sh.y + sh.h - 12 }} {{ sh.x + 12 }},{{ sh.y + sh.h - 12 }}" fill="#fff" opacity=".35"/>
+      </g>
+      {% endfor %}
+
+      <!-- 2F walkway + glass balcony -->
+      <rect y="300" width="1200" height="20" fill="#f2b8d4"/>
+      <rect x="96" y="318" width="1008" height="34" fill="#cfeaff" opacity=".55" stroke="#ffffff" stroke-width="2"/>
+      {% for i in range(21) %}<rect x="{{ 96 + i * 48 }}" y="318" width="3" height="34" fill="#ffffff" opacity=".8"/>{% endfor %}
+      <rect x="92" y="313" width="1016" height="6" fill="#ffffff"/>
+      <rect y="352" width="1200" height="20" fill="#c9b2ef"/><rect y="368" width="1200" height="4" fill="#a68ad8"/>
+
+      <!-- escalators -->
+      {% for sx in [1, -1] %}
+      <g transform="{{ 'translate(1200,0) scale(-1,1)' if sx == -1 }}">
+        <polygon points="8,600 70,600 124,330 92,330" fill="#a8b4c8"/>
+        {% for i in range(14) %}<rect x="{{ 10 + i * 6 }}" y="{{ 594 - i * 19.3 }}" width="{{ 58 - i * 2.2 }}" height="3" fill="#7f8aa0"/>{% endfor %}
+        <polygon points="2,602 14,602 96,328 86,328" fill="#ff6fae"/><polygon points="64,602 76,602 130,328 120,328" fill="#ff6fae"/>
+      </g>
+      {% endfor %}
+
+      <!-- floor -->
+      <rect y="592" width="1200" height="168" fill="url(#tiles)"/>
+      <rect y="592" width="1200" height="168" fill="url(#floorfade)"/>
+      <polygon points="600,630 840,690 600,750 360,690" fill="#d9c6ff" opacity=".85"/>
+      <polygon points="600,648 770,690 600,732 430,690" fill="#ffd6e8" opacity=".9"/>
+
+      <!-- fountain -->
+      <ellipse cx="600" cy="700" rx="120" ry="28" fill="#b9a3ef" stroke="#3b2d4f" stroke-width="3"/>
+      <ellipse cx="600" cy="694" rx="104" ry="20" fill="#8fd0ff"/>
+      <rect x="588" y="640" width="24" height="56" fill="#e7dcff" stroke="#3b2d4f" stroke-width="2"/>
+      <ellipse cx="600" cy="640" rx="30" ry="8" fill="#b9a3ef" stroke="#3b2d4f" stroke-width="2"/>
+      <g fill="#cdeeff"><rect class="water" x="597" y="602" width="6" height="36"/><rect class="water b" x="580" y="616" width="5" height="22"/><rect class="water b" x="615" y="616" width="5" height="22"/>
+        <rect class="water" x="560" y="676" width="5" height="14"/><rect class="water b" x="636" y="676" width="5" height="14"/></g>
+
+      <!-- planters & palms -->
+      {% for px in [40, 290, 870, 1120] %}
+      <g transform="translate({{ px }},612)">
+        <rect x="0" y="46" width="44" height="36" fill="#ff9fcf" stroke="#3b2d4f" stroke-width="2"/><rect x="0" y="46" width="44" height="6" fill="#ffc8df"/>
+        <rect x="19" y="0" width="7" height="48" fill="#a0724a"/>
+        <polygon points="22,4 -12,20 -2,8" fill="#4fbf7a"/><polygon points="22,4 56,20 46,8" fill="#4fbf7a"/>
+        <polygon points="22,2 0,-14 10,-2" fill="#62d38c"/><polygon points="22,2 44,-14 34,-2" fill="#62d38c"/><polygon points="22,0 18,-22 28,-4" fill="#3fae6a"/>
+      </g>
+      {% endfor %}
+
+      <!-- info desk kiosk -->
+      <g transform="translate(948,616)">
+        <rect x="0" y="0" width="74" height="12" fill="#3b2d4f"/>
+        <text class="neon" x="37" y="10" text-anchor="middle" font-family="Silkscreen" font-size="9" font-weight="700" fill="#c49bff" filter="url(#glow)">INFO DESK</text>
+        <rect x="31" y="12" width="12" height="22" fill="#9a8bb0"/>
+        <rect x="-6" y="34" width="132" height="58" fill="#e3d5ff" stroke="#3b2d4f" stroke-width="3"/>
+        <rect x="-6" y="34" width="132" height="10" fill="#b9a3ef"/>
+        <rect x="70" y="14" width="44" height="22" fill="#2b2140" stroke="#3b2d4f" stroke-width="2"/>
+        <rect x="74" y="19" width="22" height="3" fill="#ff8fc8" class="twinkle"/><rect x="74" y="26" width="30" height="3" fill="#c4f0dd" class="twinkle b"/>
+      </g>
+    </svg>
+
+    {# ---------- clickable layer (percent of 1200x760) ---------- #}
+    {% for sh in shops %}
+      <a class="hot" href="#{{ sh.id }}" title="{{ sh.name }}" aria-label="{{ sh.name }}"
+         style="left:{{ sh.x / 12 }}%; top:{{ sh.y / 7.6 }}%; width:{{ sh.w / 12 }}%; height:{{ sh.h / 7.6 }}%"></a>
+      {% if sh.badge %}<span class="badge" style="left:{{ (sh.x + sh.w - 16) / 12 }}%; top:{{ (sh.y - 10) / 7.6 }}%">{{ sh.badge }}</span>{% endif %}
+      {% if sh.girl %}
+        {% set gx = sh.x + sh.w / 2 - 22 %}{% set feet = 318 if sh.y < 300 else 604 %}
+        <a class="girl {{ 'busy' if sh.busy else 'idle' }}" href="#{{ sh.id }}" aria-label="{{ sh.name }}"
+           style="left:{{ gx / 12 }}%; top:{{ (feet - 128) / 7.6 }}%; width:{{ 64 / 12 }}%; animation-delay:-{{ loop.index * 0.37 }}s"><canvas data-girl="{{ sh.id }}" width="16" height="32"></canvas></a>
+        <span class="bubble" style="left:{{ (gx + 4) / 12 }}%; top:{{ (feet - 124) / 7.6 }}%">{{ sh.bubble }}</span>
+      {% else %}
+        <span class="bubble" style="left:{{ (sh.x + sh.w - 76) / 12 }}%; top:{{ (sh.y + 70) / 7.6 }}%">{{ sh.bubble }}</span>
+      {% endif %}
+    {% endfor %}
+    <a class="hot" href="#desk" title="Info Desk: Claude Code" aria-label="Info Desk, Claude Code terminal" style="left:{{ 938 / 12 }}%; top:{{ 612 / 7.6 }}%; width:{{ 146 / 12 }}%; height:{{ 102 / 7.6 }}%"></a>
+    <span class="bubble" style="left:{{ 940 / 12 }}%; top:{{ 628 / 7.6 }}%">Ask Claude anything!</span>
+  </div>
+
+  {% if job.last %}<p class="toast">{{ job.last }}</p>{% endif %}
+
+  <nav class="directory" aria-label="Mall directory">
+    <h2>MALL DIRECTORY</h2>
+    <div class="dir">
+      {% for sh in shops %}
+      <a href="#{{ sh.id }}" style="--c-d:var(--{{ sh.c }}-d)">
+        {% if sh.girl %}<canvas data-girl="{{ sh.id }}" width="16" height="32"></canvas>{% else %}<span style="font-size:22px">📦</span>{% endif %}
+        <div><b>{{ sh.name }}</b><span>{{ sh.role }}</span></div>{% if sh.badge %}<span class="n">{{ sh.badge }}</span>{% endif %}</a>
+      {% endfor %}
+      <a href="#desk" style="--c-d:var(--lav-d)"><span style="font-size:22px">🤖</span><div><b>Info Desk</b><span>Claude Code terminal: ask for any change</span></div></a>
+    </div>
+  </nav>
 </div>
 
 <!-- ================= shop drawers ================= -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Shop">
-  <header><span class="avatar" id="d-avatar"></span><div><h2 id="d-title"></h2><p id="d-role"></p></div>
+  <header><canvas id="d-girl" width="16" height="32"></canvas><div><h2 id="d-title"></h2><p id="d-role"></p></div>
     <button class="close" id="d-close">Close ✕</button></header>
   <div class="body">
   {% if request.args.err %}<p class="card bad">⚠️ {{ request.args.err }}</p>{% endif %}
@@ -188,7 +342,7 @@
     {% if new_folders %}<div class="card"><b>Waiting to unpack:</b> {{ new_folders|join(', ') }}
       <form method="post" action="/process" style="margin-top:8px"><input type="hidden" name="back" value="tilly">
         <button {{ 'disabled' if job.running }}>{{ 'Working…' if job.running else 'Process them now' }}</button></form></div>{% endif %}
-    {% if job.running %}<p class="card">⏳ Tilly, Penny &amp; Blossom are working on it. Usually about a minute per item; this page updates itself.</p>{% endif %}
+    {% if job.running %}<p class="card">⏳ Tilly, Penny &amp; Blossom are working on it. Usually about a minute per item; the mall updates itself.</p>{% endif %}
     <p class="small muted">Tilly catalogs it, Penny prices it, then Blossom writes the listing. You can also drop photo folders straight into <code>~/vinted-agents/inbox/</code>.</p>
     {% if stuck %}<h3>Still in progress / needs a retry</h3>
       {% for i in stuck %}<div class="card small">#{{ i.id }} {{ i.brand }} · {{ i.category }} · <b>{{ i.status }}</b></div>{% endfor %}
@@ -198,7 +352,7 @@
   <section class="panel" id="p-penny">
     {% for i in priced %}
     <div class="card"><div class="row" style="justify-content:space-between"><b>#{{ i.id }} {{ i.title or i.brand }}</b>
-      <span class="chip">${{ '%g'|format(i.list_price) }} · floor ${{ '%g'|format(i.floor_price) }}</span></div>
+      <span class="pricechip">${{ '%g'|format(i.list_price) }} · floor ${{ '%g'|format(i.floor_price) }}</span></div>
       <div class="small muted" style="margin-top:6px">{{ i.price_reasoning }}</div></div>
     {% else %}<p class="muted">No prices yet. Penny gets to work after Tilly unpacks your items.</p>{% endfor %}
   </section>
@@ -220,7 +374,7 @@
       <form method="post" action="/item/{{ i.id }}/posted" class="row" style="margin-top:12px"><input type="hidden" name="back" value="blossom">
         <input name="vinted_url" placeholder="Vinted link (optional)" style="flex:1;min-width:160px"><button class="primary">I posted it ✓</button></form>
     </div>
-    {% else %}<p class="muted">Nothing to post right now. Drop photo folders at Tilly's Fitting Room.</p>{% endfor %}
+    {% else %}<p class="muted">Nothing to post right now. Drop photos at Tilly's Fitting Room.</p>{% endfor %}
   </section>
 
   <section class="panel" id="p-coco">
@@ -258,8 +412,8 @@
 
   <section class="panel" id="p-ruby">
     <div class="row" style="margin-bottom:12px">
-      <span class="chip">🪙 ${{ '%.2f'|format(s.revenue) }} revenue</span><span class="chip">💖 ${{ '%.2f'|format(s.profit) }} profit</span>
-      <span class="chip">🛍️ {{ s.sold }} sold</span><span class="chip">⏱️ {{ '%.1f'|format(s.avg_days_to_sell) if s.avg_days_to_sell else '—' }} days avg</span></div>
+      <span class="pricechip">🪙 ${{ '%.2f'|format(s.revenue) }} revenue</span><span class="pricechip">💖 ${{ '%.2f'|format(s.profit) }} profit</span>
+      <span class="pricechip">🛍️ {{ s.sold }} sold</span><span class="pricechip">⏱️ {{ '%.1f'|format(s.avg_days_to_sell) if s.avg_days_to_sell else '—' }} days avg</span></div>
     <h3>Ring up a sale</h3>
     <div class="scroll"><table>
       {% for i in listed %}<tr><td>{{ i.title }}</td><td><form method="post" action="/item/{{ i.id }}/sold" class="row"><input type="hidden" name="back" value="ruby">
@@ -285,7 +439,7 @@
 
 <!-- ================= Info Desk terminal (outside #app so it survives updates) ================= -->
 <div class="dock" id="dock">
-  <div class="bar" id="dock-bar"><span>🤖 <b>Info Desk</b> · Claude Code in ~/vinted-agents</span><span class="sp"></span>
+  <div class="bar" id="dock-bar"><span>🤖 <b>INFO DESK</b> · Claude Code in ~/vinted-agents</span><span class="sp"></span>
     <button id="t-restart" type="button">Restart</button><button id="t-toggle" type="button">Open ▲</button></div>
   <div id="term"></div>
 </div>
@@ -294,27 +448,100 @@
 <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
 <script>
 const TOKEN = {{ token|tojson }};
-const META = {
-  tilly:   ["👱‍♀️", "Tilly's Fitting Room", "Intake: reads your photos, tags & labels", "mint"],
-  penny:   ["👩‍💼", "Penny's Price Parlor", "Pricing: sold comps + your own sales history", "butter"],
-  blossom: ["👩‍🎨", "Blossom's Sign Shop", "Listings: copy each field into the Vinted app", "pink"],
-  coco:    ["💁‍♀️", "Coco's Chit-Chat Café", "Messages: never goes below your floor price", "peach"],
-  dottie:  ["💇‍♀️", "Dottie's Glow-Up Salon", "Account: price drops & refreshes", "lav"],
-  ruby:    ["🐷", "Ruby's Piggy Bank", "Sales: revenue, profit & best brands", "pink"],
-  post:    ["📦", "The Post Office", "You: pack it, print the label, drop it off", "sky"],
-};
 
-/* ---------- drawer ---------- */
+/* ================= pixel girls (original characters, 16x32 sprites) ================= */
+const GIRLS = {
+  tilly:   { skin:'#ffdcbf', hair:'#ffd84d', hi:'#fff3a8', eye:'#3a7bd5', top:'#7ee0b5', top2:'#ffffff', bottom:'#8ec5ff', bottom2:'#6aa8f0', shoes:'#ff6fae', style:'ponytail', outfit:'flares', acc:['headband','#ff6fae'] },
+  penny:   { skin:'#c68a5e', hair:'#5a3825', hi:'#86593a', eye:'#2b1d14', top:'#ffe066', top2:'#fff7c2', bottom:'#b48ef0', bottom2:'#9a72e0', shoes:'#ffffff', style:'bob', outfit:'skirt', acc:['glasses','#e0a812'] },
+  blossom: { skin:'#ffe1cc', hair:'#ff8fc8', hi:'#ffc8e6', eye:'#8f6ae8', top:'#ffffff', top2:'#ff6fae', bottom:'#ff6fae', bottom2:'#ff9fcf', shoes:'#8f6ae8', style:'long', outfit:'dress', acc:['bow','#fff066'] },
+  coco:    { skin:'#8d5a3b', hair:'#2a1a12', hi:'#55392a', eye:'#2a1a12', top:'#ffb48a', top2:'#ffffff', bottom:'#ffffff', bottom2:'#f1e4ff', shoes:'#f07a3e', style:'buns', outfit:'flares', acc:['earrings','#ffd93d'] },
+  dottie:  { skin:'#f2c6a0', hair:'#9b7bf0', hi:'#cdb8ff', eye:'#4a2b8a', top:'#c4f0dd', top2:'#ffffff', bottom:'#3b2d4f', bottom2:'#5a4880', shoes:'#ff6fae', style:'curly', outfit:'skirt', acc:['star','#fff066'] },
+  ruby:    { skin:'#ffd2b3', hair:'#e0533a', hi:'#ff8a66', eye:'#2f8f5b', top:'#ff6fae', top2:'#ffc8df', bottom:'#8ec5ff', bottom2:'#6aa8f0', shoes:'#ffffff', style:'pigtails', outfit:'flares', acc:['ties','#7ee0b5'] },
+};
+const INK = '#3b2d4f';
+
+function drawGirl(canvas, c, blink) {
+  const W = 16, H = 32, g = Array.from({ length: H }, () => Array(W).fill(null));
+  const P = (x, y, col) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = col; };
+  const R = (x0, y0, x1, y1, col) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) P(x, y, col); };
+
+  // hair behind the body
+  if (c.style === 'long')  { R(3, 4, 12, 18, c.hair); R(4, 19, 11, 19, c.hair); }
+  if (c.style === 'curly') { R(2, 2, 13, 13, c.hair); for (const [x, y] of [[1,4],[14,4],[1,8],[14,8],[2,14],[13,14],[1,11],[14,11]]) P(x, y, c.hair); }
+
+  // legs & bottoms
+  if (c.outfit === 'flares') {
+    R(5, 17, 10, 21, c.bottom); R(5, 22, 7, 28, c.bottom); R(8, 22, 10, 28, c.bottom);
+    R(4, 26, 7, 28, c.bottom); R(8, 26, 11, 28, c.bottom); R(5, 17, 10, 17, c.bottom2); P(6, 24, c.bottom2); P(9, 24, c.bottom2);
+    R(4, 29, 7, 29, c.shoes); R(8, 29, 11, 29, c.shoes);
+  } else {
+    R(5, 22, 6, 27, c.skin); R(9, 22, 10, 27, c.skin); R(5, 26, 6, 27, '#ffffff'); R(9, 26, 10, 27, '#ffffff');
+    R(4, 28, 6, 29, c.shoes); R(9, 28, 11, 29, c.shoes);
+    if (c.outfit === 'skirt') { R(5, 17, 10, 18, c.bottom); R(4, 19, 11, 21, c.bottom); R(4, 21, 11, 21, c.bottom2); }
+  }
+  // torso
+  if (c.outfit === 'dress') { R(5, 12, 10, 17, c.top); R(4, 18, 11, 20, c.bottom); R(3, 21, 12, 21, c.bottom); R(3, 21, 12, 21, c.bottom2); R(5, 17, 10, 17, c.top2); }
+  else { R(4, 12, 11, 12, c.top); R(5, 13, 10, 15, c.top); R(5, 15, 10, 15, c.top2); R(5, 16, 10, 16, c.skin); }
+  if (c.outfit === 'skirt') R(5, 16, 10, 16, c.top);
+  // arms
+  R(3, 12, 3, 13, c.top); R(12, 12, 12, 13, c.top); R(3, 14, 3, 19, c.skin); R(12, 14, 12, 19, c.skin);
+  // neck & head
+  R(7, 11, 8, 11, c.skin); R(5, 3, 10, 3, c.skin); R(4, 4, 11, 9, c.skin); R(5, 10, 10, 10, c.skin);
+  // face
+  if (blink) { P(6, 7, INK); P(9, 7, INK); }
+  else { P(6, 6, INK); P(6, 7, c.eye); P(9, 6, INK); P(9, 7, c.eye); }
+  P(5, 8, '#ff9fbf'); P(10, 8, '#ff9fbf'); P(7, 9, '#e0607e'); P(8, 9, '#e0607e');
+  // hair on top
+  R(5, 1, 10, 1, c.hair); R(4, 2, 11, 4, c.hair); R(4, 5, 4, 7, c.hair); R(11, 5, 11, 7, c.hair); P(5, 5, c.hair); P(10, 5, c.hair); P(7, 5, c.hair);
+  P(6, 2, c.hi); P(7, 2, c.hi); P(8, 3, c.hi);
+  const st = c.style;
+  if (st === 'ponytail') { R(11, 0, 13, 1, c.hair); R(12, 2, 13, 10, c.hair); R(13, 11, 13, 13, c.hair); P(12, 0, c.hi); P(13, 4, c.hi); }
+  if (st === 'bob')      { R(3, 4, 3, 10, c.hair); R(12, 4, 12, 10, c.hair); R(4, 8, 4, 10, c.hair); R(11, 8, 11, 10, c.hair); }
+  if (st === 'long')     { R(4, 5, 4, 10, c.hair); R(11, 5, 11, 10, c.hair); }
+  if (st === 'buns')     { R(3, 0, 5, 2, c.hair); R(10, 0, 12, 2, c.hair); P(4, 0, c.hi); P(11, 0, c.hi); }
+  if (st === 'curly')    { R(3, 1, 12, 2, c.hair); P(2, 3, c.hi); P(13, 6, c.hi); P(5, 1, c.hi); }
+  if (st === 'pigtails') { R(2, 5, 3, 12, c.hair); R(12, 5, 13, 12, c.hair); P(1, 7, c.hair); P(14, 7, c.hair); P(2, 9, c.hi); P(13, 9, c.hi); }
+  // accessories
+  const [acc, ac] = c.acc;
+  if (acc === 'headband') R(4, 3, 11, 3, ac);
+  if (acc === 'glasses')  { R(5, 6, 7, 6, ac); R(8, 6, 10, 6, ac); P(5, 7, ac); P(7, 7, ac); P(8, 7, ac); P(10, 7, ac); if (!blink) { P(6, 7, c.eye); P(9, 7, c.eye); } }
+  if (acc === 'bow')      { R(9, 0, 10, 1, ac); R(12, 0, 13, 1, ac); P(11, 1, '#ff6fae'); }
+  if (acc === 'earrings') { P(3, 8, ac); P(12, 8, ac); }
+  if (acc === 'star')     { P(11, 1, ac); R(10, 2, 12, 2, ac); P(11, 3, ac); }
+  if (acc === 'ties')     { P(3, 5, ac); P(12, 5, ac); P(2, 5, ac); P(13, 5, ac); }
+
+  // automatic 1px outline around the whole sprite
+  const out = g.map(r => r.slice());
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (g[y][x]) continue;
+    if ([[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dy]) => g[y + dy] && g[y + dy][x + dx])) out[y][x] = INK;
+  }
+  const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (out[y][x]) { ctx.fillStyle = out[y][x]; ctx.fillRect(x, y, 1, 1); }
+}
+function drawAllGirls() { document.querySelectorAll('canvas[data-girl]').forEach(cv => drawGirl(cv, GIRLS[cv.dataset.girl], false)); }
+setInterval(() => {  // someone blinks every so often
+  const all = [...document.querySelectorAll('.girl canvas[data-girl]')]; if (!all.length) return;
+  const cv = all[Math.floor(Math.random() * all.length)];
+  drawGirl(cv, GIRLS[cv.dataset.girl], true); setTimeout(() => drawGirl(cv, GIRLS[cv.dataset.girl], false), 160);
+}, 900);
+
+/* ================= drawer ================= */
+const META = {
+  tilly:["Tilly's Fitting Room","Intake: reads your photos, tags & labels","mint"], penny:["Penny's Price Parlor","Pricing: sold comps + your own sales history","butter"],
+  blossom:["Blossom's Sign Shop","Listings: copy each field into the Vinted app","pink"], coco:["Coco's Chit-Chat Café","Messages: never goes below your floor price","peach"],
+  dottie:["Dottie's Glow-Up Salon","Account: price drops & refreshes","lav"], ruby:["Ruby's Piggy Bank","Sales: revenue, profit & best brands","pink"],
+  post:["The Post Office","You: pack it, print the label, drop it off","sky"],
+};
 function route() {
-  const id = location.hash.slice(1);
-  const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
+  const id = location.hash.slice(1), drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
   if (id === 'desk') { openDock(); history.replaceState(null, '', location.pathname + location.search); return; }
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('show', p.id === 'p-' + id));
   if (META[id]) {
-    const [av, title, role, c] = META[id];
-    document.getElementById('d-avatar').textContent = av;
-    document.getElementById('d-title').textContent = title;
-    document.getElementById('d-role').textContent = role;
+    const [title, role, c] = META[id];
+    document.getElementById('d-title').textContent = title; document.getElementById('d-role').textContent = role;
+    const cv = document.getElementById('d-girl'); cv.style.display = GIRLS[id] ? '' : 'none';
+    if (GIRLS[id]) drawGirl(cv, GIRLS[id], false);
     drawer.style.setProperty('--c', `var(--${c})`); drawer.style.setProperty('--c-d', `var(--${c}-d)`);
     drawer.classList.add('open'); scrim.classList.add('show');
   } else { drawer.classList.remove('open'); scrim.classList.remove('show'); }
@@ -323,13 +550,7 @@ function closeDrawer() { history.replaceState(null, '', location.pathname + loca
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 
-/* ---------- forms update the mall in place so the terminal session survives ---------- */
-async function swapApp(url) {
-  const res = await fetch(url, { headers: { 'X-Requested-With': 'fetch' } });
-  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-  document.getElementById('app').innerHTML = doc.getElementById('app').innerHTML;
-  bindApp(); route();
-}
+/* forms update the mall in place so the terminal session survives */
 function bindDrop() {
   const drop = document.getElementById('drop'), input = document.getElementById('photos');
   if (!drop) return;
@@ -337,31 +558,32 @@ function bindDrop() {
     const files = [...input.files];
     document.getElementById('drop-text').innerHTML = files.length ? `<b>${files.length} photo${files.length > 1 ? 's' : ''} ready</b> · click to change` : '<b>Drop photos here</b> or click to choose';
     const prev = document.getElementById('drop-preview'); prev.innerHTML = '';
-    files.filter(f => /image\/(jpeg|png|webp|gif)/.test(f.type)).slice(0, 10).forEach(f => {
-      const img = document.createElement('img'); img.src = URL.createObjectURL(f); prev.appendChild(img);
-    });
+    files.filter(f => /image\/(jpeg|png|webp|gif)/.test(f.type)).slice(0, 10).forEach(f => { const img = document.createElement('img'); img.src = URL.createObjectURL(f); prev.appendChild(img); });
   };
   input.addEventListener('change', show);
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('over')));
   drop.addEventListener('drop', e => { e.preventDefault(); input.files = e.dataTransfer.files; show(); });
 }
+function swapFrom(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  document.getElementById('app').innerHTML = doc.getElementById('app').innerHTML;
+  bindApp(); route(); pollJob();
+}
+async function swapApp(url) { const res = await fetch(url); swapFrom(await res.text()); }
 function bindApp() {
-  bindDrop();
+  drawAllGirls(); bindDrop();
   document.getElementById('d-close').onclick = closeDrawer;
   document.getElementById('scrim').onclick = closeDrawer;
   document.querySelectorAll('#app form').forEach(f => f.addEventListener('submit', async e => {
     e.preventDefault();
-    const btn = f.querySelector('button.primary, button:not(.copy)') || f.querySelector('button');
+    const btn = f.querySelector('button.primary') || f.querySelector('button');
     if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Working…'; }
     try {
       const res = await fetch(f.action, { method: 'POST', body: new FormData(f) });
       const url = new URL(res.url);
-      const hash = '#' + (new FormData(f).get('back') || '');
-      history.replaceState(null, '', url.pathname + url.search + hash);
-      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-      document.getElementById('app').innerHTML = doc.getElementById('app').innerHTML;
-      bindApp(); route(); pollJob();
+      history.replaceState(null, '', url.pathname + url.search + '#' + (new FormData(f).get('back') || ''));
+      swapFrom(await res.text());
     } catch (err) {
       if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
       alert('Something went wrong: ' + err);
@@ -375,16 +597,14 @@ document.addEventListener('click', async e => {
   catch { btn.textContent = 'Select & ⌘C'; }
   setTimeout(() => btn.textContent = 'Copy', 1500);
 });
-
-/* while the agents work, refresh the mall every 8s without touching the terminal */
 let polling = null;
 function pollJob() {
-  const busy = !!document.querySelector('.shop.busy');
+  const busy = !!document.querySelector('.girl.busy');
   if (busy && !polling) polling = setInterval(() => swapApp(location.pathname + location.search), 8000);
   if (!busy && polling) { clearInterval(polling); polling = null; }
 }
 
-/* ---------- Info Desk terminal ---------- */
+/* ================= Info Desk terminal ================= */
 const dock = document.getElementById('dock');
 let term = null, fit = null, ws = null;
 function sendSize() { if (ws && ws.readyState === 1) ws.send('\x00resize:' + JSON.stringify([term.cols, term.rows])); }
@@ -398,7 +618,7 @@ function openDock() {
   dock.classList.add('open'); document.getElementById('t-toggle').textContent = 'Hide ▼';
   if (!term) {
     term = new Terminal({ fontFamily: 'Menlo, Monaco, monospace', fontSize: 13, cursorBlink: true,
-      theme: { background: '#2b2140', foreground: '#fbefff', cursor: '#ff8fc8', selectionBackground: '#5a4880' } });
+      theme: { background: '#1f1830', foreground: '#fbefff', cursor: '#ff8fc8', selectionBackground: '#5a4880' } });
     fit = new FitAddon.FitAddon(); term.loadAddon(fit); term.open(document.getElementById('term'));
     term.onData(d => { if (ws && ws.readyState === 1) ws.send(d); });
     term.onResize(sendSize);
@@ -411,10 +631,7 @@ function toggleDock() {
   else openDock();
 }
 document.getElementById('dock-bar').addEventListener('click', e => { if (!e.target.closest('#t-restart')) toggleDock(); });
-document.getElementById('t-restart').addEventListener('click', () => {
-  if (!term) return openDock();
-  if (ws) ws.close(); term.reset(); connect(); openDock();
-});
+document.getElementById('t-restart').addEventListener('click', () => { if (!term) return openDock(); if (ws) ws.close(); term.reset(); connect(); openDock(); });
 window.addEventListener('resize', () => { if (fit && dock.classList.contains('open')) fit.fit(); });
 
 bindApp(); route(); pollJob();

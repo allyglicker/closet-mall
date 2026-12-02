@@ -18,6 +18,7 @@ from . import terminal
 PORT = 5055
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 300 * 1024 * 1024  # plenty for ~20 iPhone photos
+app.config["TEMPLATES_AUTO_RELOAD"] = True  # edits to mall.html (e.g. from the Info Desk) show on refresh
 terminal.register(app, PORT)
 _job = {"running": False, "last": ""}
 
